@@ -259,6 +259,16 @@
       color: var(--muted);
     }
 
+    a.receipt-link {
+      color: #7dd3fc;
+      text-decoration: none;
+      font-size: 0.82rem;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.1);
+    }
+
     .hidden {
       display: none !important;
     }
@@ -288,12 +298,12 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <h1>🍻 Teamkasse</h1>
+        <h1>Teamkasse</h1>
         <p id="teamSubtitle">Einfache Organisation für Vereine, Stammtische und Co.</p>
       </div>
       <div class="controls-bar">
         <select id="activeMemberSelect" title="Aktives Mitglied / Rolle wählen"></select>
-        <button id="refreshBtn" class="small">↻ Aktualisieren</button>
+        <button id="refreshBtn" class="small">Aktualisieren</button>
       </div>
     </div>
     <nav class="tabs" role="tablist">
@@ -354,7 +364,7 @@
       </div>
     </section>
 
-    <!-- MITGLIEDER & STRAFEN / KISTEN -->
+    <!-- MITGLIEDER & STRAFEN / KISTEN + REGEL-EDITOR -->
     <section id="tab-fines" class="tab-panel hidden">
       <div class="card" style="margin-bottom:16px;">
         <h2>Strafe oder Sachleistung (z. B. Kiste Bier) eintragen</h2>
@@ -409,6 +419,36 @@
           <div id="membersOverviewList"></div>
         </div>
       </div>
+
+      <div class="card" style="margin-top:16px;">
+        <h2>Katalog & Regeln verwalten (Kassenwart / Vertretung)</h2>
+        <p class="muted" style="margin-top:0;">Regeln hinzufügen, Beträge/Kisten anpassen oder Regeln deaktivieren.</p>
+        <form id="ruleForm" class="form-grid" style="margin-bottom:14px;">
+          <div class="form-field">
+            <label for="ruleTitle">Regel-Titel</label>
+            <input id="ruleTitle" type="text" placeholder="z. B. Zu spät beim Training" required />
+          </div>
+          <div class="form-field">
+            <label for="ruleKind">Typ</label>
+            <select id="ruleKind">
+              <option value="money">Geldstrafe (€)</option>
+              <option value="item">Sachleistung / Kiste</option>
+            </select>
+          </div>
+          <div class="form-field" id="ruleAmountBox">
+            <label for="ruleAmount">Standard-Betrag (€)</label>
+            <input id="ruleAmount" type="number" step="0.50" min="0" value="3.00" />
+          </div>
+          <div class="form-field hidden" id="ruleItemBox">
+            <label for="ruleItemLabel">Standard-Sachleistung</label>
+            <input id="ruleItemLabel" type="text" placeholder="z. B. 1 Kiste Bier" />
+          </div>
+          <div class="form-field" style="justify-content:flex-end;">
+            <button type="submit" class="primary">+ Regel speichern</button>
+          </div>
+        </form>
+        <div id="rulesAdminList"></div>
+      </div>
     </section>
 
     <!-- JAHRESKALENDER & KASSE -->
@@ -449,7 +489,10 @@
         </div>
 
         <div class="card">
-          <h2>Kassen-Ausgabe erfassen</h2>
+          <h2>Kassen-Ausgabe & Beleg erfassen</h2>
+          <p id="expenseRoleHint" class="muted" style="margin-top:0;">
+            Belege (Foto, Screenshot oder PDF) werden für Kassenwart & Vertretungen im Bucket <code>receipts</code> gespeichert.
+          </p>
           <form id="expenseForm" class="form-grid">
             <div class="form-field">
               <label for="expenseTitle">Verwendungszweck</label>
@@ -466,7 +509,11 @@
                 <option value="digital">Digital / PayPal</option>
               </select>
             </div>
-            <div class="form-field" style="justify-content:flex-end;">
+            <div class="form-field">
+              <label for="expenseReceipt">Rechnung / Foto / PDF</label>
+              <input id="expenseReceipt" type="file" accept="image/*,application/pdf" />
+            </div>
+            <div class="form-field" style="grid-column: 1 / -1;">
               <button type="submit" class="primary">Ausgabe buchen</button>
             </div>
           </form>
@@ -479,7 +526,7 @@
           <div id="eventsList"></div>
         </div>
         <div class="card">
-          <h2>Kassen-Ausgaben</h2>
+          <h2>Kassen-Ausgaben & Belege</h2>
           <div id="expensesList"></div>
         </div>
       </div>
@@ -503,6 +550,7 @@
     const SUPABASE_PUBLISHABLE_KEY =
       "sb_publishable_v_eqldIwoIuIumo9GAw5Bw_PMokr6Wv";
     const DEFAULT_TEAM_ID = "11111111-1111-4111-8111-111111111111";
+    const RECEIPTS_BUCKET = "receipts";
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
@@ -535,6 +583,28 @@
         minute: "2-digit",
       });
     };
+
+    function getRuleAmount(rule) {
+      return Number(
+        rule?.amount_eur ?? rule?.default_amount_eur ?? rule?.fine_amount_eur ?? 0
+      );
+    }
+
+    function getRuleItemLabel(rule) {
+      return rule?.item_label ?? rule?.default_item_label ?? "";
+    }
+
+    function canManageCashAndRules() {
+      const m = state.members.find((x) => x.id === state.activeMemberId);
+      if (!m) return true;
+      return ["treasurer", "admin", "deputy"].includes(String(m.role || "").toLowerCase());
+    }
+
+    function getReceiptUrl(path) {
+      if (!path) return null;
+      const { data } = supabase.storage.from(RECEIPTS_BUCKET).getPublicUrl(path);
+      return data?.publicUrl || null;
+    }
 
     function showToast(message, isError = false) {
       const el = document.getElementById("toast");
@@ -576,7 +646,7 @@
             .select("*")
             .eq("team_id", DEFAULT_TEAM_ID)
             .eq("is_active", true)
-            .order("sort_order"),
+            .order("sort_order", { ascending: true, nullsFirst: false }),
           supabase
             .from("events")
             .select("*")
@@ -635,6 +705,7 @@
       renderMemberSelects();
       renderDashboard();
       renderFinesAndMembers();
+      renderRulesAdmin();
       renderCalendarAndExpenses();
       renderPolls();
     }
@@ -645,7 +716,7 @@
           (m) =>
             `<option value="${m.id}" ${m.id === state.activeMemberId ? "selected" : ""}>${escapeHtml(
               m.display_name
-            )} (${m.role === "treasurer" || m.role === "admin" ? "Kassenwart" : "Mitglied"})</option>`
+            )} (${["treasurer", "admin", "deputy"].includes(String(m.role || "").toLowerCase()) ? "Kassenwart / Vertretung" : "Mitglied"})</option>`
         )
         .join("");
 
@@ -736,11 +807,13 @@
       } else {
         rulesContainer.innerHTML = state.rules
           .map((r) => {
+            const itemLbl = getRuleItemLabel(r);
+            const amt = getRuleAmount(r);
             const label =
               r.kind === "item"
-                ? `${escapeHtml(r.title)} (${escapeHtml(r.item_label || "Kiste/Runde")})`
-                : `${escapeHtml(r.title)} (${eur(r.amount_eur)})`;
-            return `<button class="rule-chip" data-rule-id="${r.id}">⚡ ${label}</button>`;
+                ? `${escapeHtml(r.title)} (${escapeHtml(itemLbl || "Kiste/Runde")})`
+                : `${escapeHtml(r.title)} (${eur(amt)})`;
+            return `<button class="rule-chip" data-rule-id="${r.id}">${label}</button>`;
           })
           .join("");
       }
@@ -766,7 +839,7 @@
 
       const settleBtn =
         showSettleButton && e.status === "open"
-          ? `<button class="small primary" data-settle-id="${e.id}">✓ Erledigt</button>`
+          ? `<button class="small primary" data-settle-id="${e.id}">Erledigt</button>`
           : "";
 
       return `
@@ -803,11 +876,41 @@
             <div class="list-item">
               <div>
                 <strong>${escapeHtml(m.display_name)}</strong>
-                <div class="muted">${m.role === "treasurer" || m.role === "admin" ? "Kassenwart / Admin" : "Mitglied"}</div>
+                <div class="muted">${["treasurer", "admin", "deputy"].includes(String(m.role || "").toLowerCase()) ? "Kassenwart / Vertretung" : "Mitglied"}</div>
               </div>
               <div style="text-align:right;">
                 <div>${eur(mOpenMoney)} offen</div>
                 <div class="muted">${mOpenItems} offene Kiste(n)/Runde(n)</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderRulesAdmin() {
+      const container = document.getElementById("rulesAdminList");
+      if (!state.rules.length) {
+        container.innerHTML = `<p class="muted">Keine aktiven Regeln vorhanden.</p>`;
+        return;
+      }
+
+      container.innerHTML = state.rules
+        .map((r) => {
+          const isItem = r.kind === "item";
+          const valDisplay = isItem
+            ? `<span class="badge item">${escapeHtml(getRuleItemLabel(r) || "Kiste/Runde")}</span>`
+            : `<strong>${eur(getRuleAmount(r))}</strong>`;
+
+          return `
+            <div class="list-item">
+              <div>
+                <strong>${escapeHtml(r.title)}</strong>
+                <div class="muted">${isItem ? "Sachleistung" : "Geldstrafe"} · ${valDisplay}</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="small" data-edit-rule-id="${r.id}">${isItem ? "Kiste/Label ändern" : "Betrag ändern"}</button>
+                <button class="small" data-disable-rule-id="${r.id}">Ausblenden</button>
               </div>
             </div>
           `;
@@ -837,17 +940,24 @@
       const expList = document.getElementById("expensesList");
       expList.innerHTML = state.expenses.length
         ? state.expenses
-            .map(
-              (ex) => `
+            .map((ex) => {
+              const receiptUrl = getReceiptUrl(ex.receipt_path);
+              const receiptBtn = receiptUrl
+                ? `<a class="receipt-link" href="${escapeHtml(receiptUrl)}" target="_blank" rel="noopener noreferrer">Beleg ansehen</a>`
+                : `<span class="muted">Kein Beleg</span>`;
+              return `
                 <div class="list-item">
                   <div>
                     <strong>${escapeHtml(ex.title)}</strong>
-                    <div class="muted">${fmtDateTime(ex.spent_at)} · ${ex.payment_method === "digital" ? "Digital/PayPal" : "Bar"}</div>
+                    <div class="muted">${fmtDateTime(ex.spent_at)} · ${ex.payment_method === "digital" ? "Digital/PayPal" : "Bar"}${ex.receipt_name ? " · " + escapeHtml(ex.receipt_name) : ""}</div>
                   </div>
-                  <strong>-${eur(ex.amount_eur)}</strong>
+                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    ${receiptBtn}
+                    <strong>-${eur(ex.amount_eur)}</strong>
+                  </div>
                 </div>
-              `
-            )
+              `;
+            })
             .join("")
         : `<p class="muted">Keine Kassen-Ausgaben vorhanden.</p>`;
     }
@@ -962,8 +1072,8 @@
           rule_id: rule.id,
           kind: isItem ? "item" : "money",
           title: rule.title,
-          amount_eur: isItem ? 0 : Number(rule.amount_eur || 0),
-          item_label: isItem ? rule.item_label || rule.title : null,
+          amount_eur: isItem ? 0 : getRuleAmount(rule),
+          item_label: isItem ? getRuleItemLabel(rule) || rule.title : null,
           payment_method: isItem ? "item" : "cash",
           status: "open",
           created_by_member_id: state.activeMemberId,
@@ -1020,7 +1130,57 @@
       }
     });
 
-    // Als erledigt abhaken
+    // Regel-Formular (neu anlegen)
+    const ruleKindEl = document.getElementById("ruleKind");
+    ruleKindEl.addEventListener("change", () => {
+      const isItem = ruleKindEl.value === "item";
+      document.getElementById("ruleAmountBox").classList.toggle("hidden", isItem);
+      document.getElementById("ruleItemBox").classList.toggle("hidden", !isItem);
+    });
+
+    document.getElementById("ruleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canManageCashAndRules()) {
+        showToast("Nur Kassenwart oder Vertretung dürfen Regeln ändern.", true);
+        return;
+      }
+
+      const title = document.getElementById("ruleTitle").value.trim();
+      const kind = document.getElementById("ruleKind").value;
+      const amount = Number(document.getElementById("ruleAmount").value || 0);
+      const itemLabel = document.getElementById("ruleItemLabel").value.trim() || "1 Kiste";
+      const nextSort = (state.rules.length + 1) * 10;
+
+      try {
+        const payload = {
+          team_id: DEFAULT_TEAM_ID,
+          title,
+          kind,
+          sort_order: nextSort,
+          is_active: true,
+        };
+        if (kind === "item") {
+          payload.item_label = itemLabel;
+          payload.default_item_label = itemLabel;
+          payload.amount_eur = 0;
+          payload.default_amount_eur = 0;
+        } else {
+          payload.amount_eur = amount;
+          payload.default_amount_eur = amount;
+        }
+
+        const { error } = await supabase.from("penalty_rules").insert(payload);
+        if (error) throw error;
+        e.target.reset();
+        document.getElementById("ruleAmount").value = "3.00";
+        showToast("Neue Regel gespeichert");
+        await loadAll();
+      } catch (err) {
+        showToast("Fehler beim Speichern der Regel: " + err.message, true);
+      }
+    });
+
+    // Aktionen auf Einträgen, Regeln, Kalendern & Umfragen
     document.body.addEventListener("click", async (e) => {
       const settleBtn = e.target.closest("[data-settle-id]");
       if (settleBtn) {
@@ -1042,6 +1202,74 @@
         return;
       }
 
+      const editRuleBtn = e.target.closest("[data-edit-rule-id]");
+      if (editRuleBtn) {
+        if (!canManageCashAndRules()) {
+          showToast("Nur Kassenwart oder Vertretung dürfen Regeln ändern.", true);
+          return;
+        }
+        const rule = state.rules.find((r) => r.id === editRuleBtn.dataset.editRuleId);
+        if (!rule) return;
+
+        try {
+          if (rule.kind === "item") {
+            const nextLabel = prompt(
+              `Sachleistung / Kiste für "${rule.title}" festlegen:`,
+              getRuleItemLabel(rule) || "1 Kiste Bier"
+            );
+            if (nextLabel === null) return;
+            const cleanLabel = nextLabel.trim();
+            if (!cleanLabel) return;
+            const { error } = await supabase
+              .from("penalty_rules")
+              .update({ item_label: cleanLabel, default_item_label: cleanLabel })
+              .eq("id", rule.id);
+            if (error) throw error;
+          } else {
+            const nextAmtRaw = prompt(
+              `Neuen Betrag (€) für "${rule.title}" eingeben:`,
+              String(getRuleAmount(rule))
+            );
+            if (nextAmtRaw === null) return;
+            const nextAmt = Number(String(nextAmtRaw).replace(",", "."));
+            if (Number.isNaN(nextAmt) || nextAmt < 0) {
+              showToast("Bitte einen gültigen Betrag eingeben.", true);
+              return;
+            }
+            const { error } = await supabase
+              .from("penalty_rules")
+              .update({ amount_eur: nextAmt, default_amount_eur: nextAmt })
+              .eq("id", rule.id);
+            if (error) throw error;
+          }
+          showToast("Regel aktualisiert");
+          await loadAll();
+        } catch (err) {
+          showToast("Fehler beim Ändern der Regel: " + err.message, true);
+        }
+        return;
+      }
+
+      const disableRuleBtn = e.target.closest("[data-disable-rule-id]");
+      if (disableRuleBtn) {
+        if (!canManageCashAndRules()) {
+          showToast("Nur Kassenwart oder Vertretung dürfen Regeln ändern.", true);
+          return;
+        }
+        try {
+          const { error } = await supabase
+            .from("penalty_rules")
+            .update({ is_active: false })
+            .eq("id", disableRuleBtn.dataset.disableRuleId);
+          if (error) throw error;
+          showToast("Regel ausgeblendet");
+          await loadAll();
+        } catch (err) {
+          showToast("Fehler beim Ausblenden: " + err.message, true);
+        }
+        return;
+      }
+
       const icsBtn = e.target.closest("[data-ics-id]");
       if (icsBtn) {
         const ev = state.events.find((x) => x.id === icsBtn.dataset.icsId);
@@ -1054,7 +1282,6 @@
         const pollId = voteBtn.dataset.votePoll;
         const optionId = voteBtn.dataset.voteOption;
         try {
-          // Falls schon Stimme dieses Mitglieds in dieser Umfrage existiert, erst aktualisieren/ersetzen
           await supabase
             .from("poll_votes")
             .delete()
@@ -1103,14 +1330,38 @@
       }
     });
 
-    // Ausgabe buchen
+    // Ausgabe + optionaler Beleg (Foto, Screenshot oder PDF) buchen
     document.getElementById("expenseForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!canManageCashAndRules()) {
+        showToast("Nur Kassenwart oder Vertretung dürfen Ausgaben & Belege buchen.", true);
+        return;
+      }
+
       const title = document.getElementById("expenseTitle").value.trim();
       const amountEur = Number(document.getElementById("expenseAmount").value || 0);
       const paymentMethod = document.getElementById("expenseMethod").value;
+      const fileInput = document.getElementById("expenseReceipt");
+      const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
 
       try {
+        let receiptPath = null;
+        let receiptName = null;
+
+        if (file) {
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+          const storagePath = `${DEFAULT_TEAM_ID}/${Date.now()}_${safeName}`;
+          const { error: upErr } = await supabase.storage
+            .from(RECEIPTS_BUCKET)
+            .upload(storagePath, file, {
+              cacheControl: "3600",
+              upsert: false,
+            });
+          if (upErr) throw upErr;
+          receiptPath = storagePath;
+          receiptName = file.name;
+        }
+
         const { error } = await supabase.from("cash_expenses").insert({
           team_id: DEFAULT_TEAM_ID,
           title,
@@ -1118,11 +1369,14 @@
           payment_method: paymentMethod,
           spent_at: new Date().toISOString(),
           created_by_member_id: state.activeMemberId,
+          receipt_path: receiptPath,
+          receipt_name: receiptName,
         });
         if (error) throw error;
+
         e.target.reset();
         document.getElementById("expenseAmount").value = "25.00";
-        showToast("Kassen-Ausgabe verbucht");
+        showToast(file ? "Ausgabe inklusive Beleg gespeichert" : "Kassen-Ausgabe verbucht");
         await loadAll();
       } catch (err) {
         showToast("Fehler bei der Ausgabe: " + err.message, true);
