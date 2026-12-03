@@ -6,53 +6,57 @@
   <title>Teamkasse – Einfache Organisation für Vereine, Stammtische und Co.</title>
   <style>
     :root[data-theme="light"] {
-      --bg: #f1f5f9;
+      --bg: #e2e8f0;
       --panel: #ffffff;
-      --panel-2: #f8fafc;
-      --header-bg: rgba(255, 255, 255, 0.92);
+      --panel-2: #f1f5f9;
+      --row-bg: #f8fafc;
+      --header-bg: rgba(255, 255, 255, 0.96);
       --text: #0f172a;
       --muted: #475569;
       --accent: #16a34a;
       --accent-text: #ffffff;
       --accent-2: #0284c7;
       --accent-2-text: #ffffff;
-      --border: rgba(15, 23, 42, 0.12);
-      --border-hover: rgba(15, 23, 42, 0.28);
+      --border: rgba(15, 23, 42, 0.18);
+      --border-strong: rgba(15, 23, 42, 0.26);
+      --border-hover: rgba(15, 23, 42, 0.42);
       --open-bg: #fef3c7;
       --open-text: #92400e;
       --settled-bg: #dcfce7;
       --settled-text: #166534;
       --item-bg: #e0f2fe;
       --item-text: #075985;
-      --receipt-bg: #f0f9ff;
-      --receipt-border: #7dd3fc;
+      --receipt-bg: #e0f2fe;
+      --receipt-border: #38bdf8;
       --receipt-text: #0369a1;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.09);
     }
 
     :root[data-theme="dark"] {
-      --bg: #0f172a;
+      --bg: #090d16;
       --panel: #1e293b;
-      --panel-2: #0b1220;
-      --header-bg: rgba(15, 23, 42, 0.92);
+      --panel-2: #0f172a;
+      --row-bg: #162032;
+      --header-bg: rgba(15, 23, 42, 0.95);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #22c55e;
       --accent-text: #052e16;
       --accent-2: #38bdf8;
       --accent-2-text: #082f49;
-      --border: rgba(148, 163, 184, 0.18);
-      --border-hover: rgba(248, 250, 252, 0.35);
-      --open-bg: rgba(245, 158, 11, 0.18);
+      --border: rgba(148, 163, 184, 0.24);
+      --border-strong: rgba(148, 163, 184, 0.36);
+      --border-hover: rgba(248, 250, 252, 0.5);
+      --open-bg: rgba(245, 158, 11, 0.2);
       --open-text: #fcd34d;
-      --settled-bg: rgba(34, 197, 94, 0.18);
+      --settled-bg: rgba(34, 197, 94, 0.2);
       --settled-text: #86efac;
-      --item-bg: rgba(56, 189, 248, 0.18);
+      --item-bg: rgba(56, 189, 248, 0.2);
       --item-text: #7dd3fc;
-      --receipt-bg: rgba(56, 189, 248, 0.1);
-      --receipt-border: rgba(125, 211, 252, 0.35);
+      --receipt-bg: rgba(56, 189, 248, 0.14);
+      --receipt-border: rgba(125, 211, 252, 0.45);
       --receipt-text: #7dd3fc;
-      --shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      --shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; }
@@ -72,8 +76,9 @@
       z-index: 20;
       background: var(--header-bg);
       backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-strong);
       padding: 12px 16px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
     }
 
     .header-inner {
@@ -111,14 +116,20 @@
       font: inherit;
       color: var(--text);
       background: var(--panel-2);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
       padding: 8px 11px;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 1px;
     }
 
     button {
       cursor: pointer;
       background: var(--panel);
+      border-color: var(--border-strong);
       transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
@@ -133,6 +144,13 @@
     button.primary {
       background: var(--accent);
       color: var(--accent-text);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    button.secondary-accent {
+      background: var(--accent-2);
+      color: var(--accent-2-text);
       border-color: transparent;
       font-weight: 600;
     }
@@ -158,6 +176,7 @@
       padding: 8px 14px;
       font-size: 0.9rem;
       background: var(--panel);
+      border: 1px solid var(--border-strong);
     }
 
     .tab-btn.active {
@@ -169,33 +188,41 @@
 
     main {
       max-width: 1120px;
-      margin: 16px auto 48px;
+      margin: 18px auto 48px;
       padding: 0 16px;
     }
 
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
+      gap: 16px;
     }
 
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 16px;
+      gap: 18px;
     }
 
     .card {
       background: var(--panel);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
+      border-top: 3px solid var(--accent-2);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 18px;
       box-shadow: var(--shadow);
     }
 
     .card h2, .card h3 {
-      margin: 0 0 10px;
-      font-size: 1.05rem;
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card h3 {
+      border-bottom: none;
+      padding-bottom: 0;
     }
 
     .stat-value {
@@ -215,7 +242,7 @@
       border-radius: 999px;
       overflow: hidden;
       margin: 10px 0 6px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
     }
 
     .progress-fill {
@@ -234,10 +261,11 @@
 
     .rule-chip {
       background: var(--panel-2);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
-      padding: 7px 10px;
+      padding: 7px 11px;
       font-size: 0.85rem;
+      font-weight: 500;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -249,12 +277,15 @@
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      background: var(--row-bg);
+      border: 1px solid var(--border);
     }
 
     .list-item:last-child {
-      border-bottom: none;
+      margin-bottom: 0;
     }
 
     .badge {
@@ -294,7 +325,40 @@
 
     .form-field label {
       font-size: 0.8rem;
+      font-weight: 500;
       color: var(--muted);
+    }
+
+    .filter-toolbar {
+      background: var(--panel-2);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      font-size: 0.88rem;
     }
 
     a.receipt-link {
@@ -305,7 +369,7 @@
       padding: 4px 8px;
       border-radius: 8px;
       background: var(--receipt-bg);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .hidden {
@@ -377,7 +441,7 @@
 
       <div class="card" style="margin-top:16px;">
         <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;">
-          <h2 style="margin:0;">Sparziel Ausflug / Saison</h2>
+          <h2 style="margin:0; flex:1;">Sparziel Ausflug / Saison</h2>
           <span id="dashGoalLabel" class="muted">0,00 € / 0,00 €</span>
         </div>
         <div class="progress-track">
@@ -566,7 +630,48 @@
           <div id="eventsList"></div>
         </div>
         <div class="card">
-          <h2>Kassen-Ausgaben & Belege</h2>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
+            <h2 style="margin:0; border-bottom:none; padding-bottom:0;">Kassen-Ausgaben & Belege</h2>
+            <button id="exportExpensesPdfBtn" class="small secondary-accent" type="button">📄 Ausgaben als PDF</button>
+          </div>
+
+          <div class="filter-toolbar">
+            <div class="filter-row">
+              <div class="form-field" style="flex:1; min-width:170px;">
+                <label for="expensePeriodSelect">Zeitraum</label>
+                <select id="expensePeriodSelect">
+                  <option value="all">Alle Ausgaben</option>
+                  <option value="this_month">Aktueller Monat</option>
+                  <option value="last_month">Letzter Monat</option>
+                  <option value="this_year">Aktuelles Jahr</option>
+                  <option value="last_year">Letztes Jahr</option>
+                  <option value="custom">Eigener Zeitraum (Von – Bis)</option>
+                </select>
+              </div>
+              <div id="customRangeBox" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+                <div class="form-field">
+                  <label for="expenseFromDate">Von</label>
+                  <input id="expenseFromDate" type="date" />
+                </div>
+                <div class="form-field">
+                  <label for="expenseToDate">Bis</label>
+                  <input id="expenseToDate" type="date" />
+                </div>
+              </div>
+            </div>
+
+            <div class="summary-strip">
+              <div>
+                <span class="muted">Ausgewählter Zeitraum:</span>
+                <strong id="expensePeriodLabel">Alle Ausgaben</strong>
+              </div>
+              <div>
+                <span class="muted">Gesamtausgaben (<span id="expenseFilteredCount">0</span>):</span>
+                <strong id="expenseFilteredTotal">0,00 €</strong>
+              </div>
+            </div>
+          </div>
+
           <div id="expensesList"></div>
         </div>
       </div>
@@ -606,6 +711,9 @@
       polls: [],
       activeMemberId: null,
       activeTab: "dashboard",
+      expensePeriod: "all",
+      expenseFromDate: "",
+      expenseToDate: "",
     };
 
     function applyTheme(theme) {
@@ -645,6 +753,100 @@
         minute: "2-digit",
       });
     };
+
+    const fmtDateOnly = (iso) => {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleDateString("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      });
+    };
+
+    function getExpenseDateBounds() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+
+      if (state.expensePeriod === "this_month") {
+        const start = new Date(y, m, 1, 0, 0, 0, 0);
+        const end = new Date(y, m + 1, 0, 23, 59, 59, 999);
+        return {
+          start,
+          end,
+          label: `Aktueller Monat (${now.toLocaleDateString("de-DE", { month: "long", year: "numeric" })})`,
+        };
+      }
+
+      if (state.expensePeriod === "last_month") {
+        const ref = new Date(y, m - 1, 1);
+        const start = new Date(ref.getFullYear(), ref.getMonth(), 1, 0, 0, 0, 0);
+        const end = new Date(ref.getFullYear(), ref.getMonth() + 1, 0, 23, 59, 59, 999);
+        return {
+          start,
+          end,
+          label: `Letzter Monat (${ref.toLocaleDateString("de-DE", { month: "long", year: "numeric" })})`,
+        };
+      }
+
+      if (state.expensePeriod === "this_year") {
+        const start = new Date(y, 0, 1, 0, 0, 0, 0);
+        const end = new Date(y, 11, 31, 23, 59, 59, 999);
+        return {
+          start,
+          end,
+          label: `Aktuelles Jahr (${y})`,
+        };
+      }
+
+      if (state.expensePeriod === "last_year") {
+        const ly = y - 1;
+        const start = new Date(ly, 0, 1, 0, 0, 0, 0);
+        const end = new Date(ly, 11, 31, 23, 59, 59, 999);
+        return {
+          start,
+          end,
+          label: `Letztes Jahr (${ly})`,
+        };
+      }
+
+      if (state.expensePeriod === "custom") {
+        const start = state.expenseFromDate
+          ? new Date(`${state.expenseFromDate}T00:00:00`)
+          : null;
+        const end = state.expenseToDate
+          ? new Date(`${state.expenseToDate}T23:59:59.999`)
+          : null;
+        const fromText = state.expenseFromDate ? fmtDateOnly(start) : "Anfang";
+        const toText = state.expenseToDate ? fmtDateOnly(end) : "Heute";
+        return {
+          start,
+          end,
+          label: `Zeitraum ${fromText} – ${toText}`,
+        };
+      }
+
+      return {
+        start: null,
+        end: null,
+        label: "Alle Ausgaben (Gesamtübersicht)",
+      };
+    }
+
+    function getFilteredExpenses() {
+      const { start, end, label } = getExpenseDateBounds();
+      const filtered = state.expenses.filter((ex) => {
+        if (!start && !end) return true;
+        const d = new Date(ex.spent_at || ex.created_at);
+        if (Number.isNaN(d.getTime())) return true;
+        if (start && d < start) return false;
+        if (end && d > end) return false;
+        return true;
+      });
+      return { items: filtered, label };
+    }
 
     function getRuleAmount(rule) {
       return Number(
@@ -1042,9 +1244,19 @@
             .join("")
         : `<p class="muted">Noch keine Termine eingetragen.</p>`;
 
+      const { items: filteredExpenses, label } = getFilteredExpenses();
+      const totalFiltered = filteredExpenses.reduce(
+        (sum, ex) => sum + Number(ex.amount_eur || 0),
+        0
+      );
+
+      document.getElementById("expensePeriodLabel").textContent = label;
+      document.getElementById("expenseFilteredCount").textContent = String(filteredExpenses.length);
+      document.getElementById("expenseFilteredTotal").textContent = eur(totalFiltered);
+
       const expList = document.getElementById("expensesList");
-      expList.innerHTML = state.expenses.length
-        ? state.expenses
+      expList.innerHTML = filteredExpenses.length
+        ? filteredExpenses
             .map((ex) => {
               const receiptUrl = getReceiptUrl(ex.receipt_path);
               const receiptBtn = receiptUrl
@@ -1064,7 +1276,182 @@
               `;
             })
             .join("")
-        : `<p class="muted">Keine Kassen-Ausgaben vorhanden.</p>`;
+        : `<p class="muted">Keine Kassen-Ausgaben im gewählten Zeitraum vorhanden.</p>`;
+    }
+
+    function openExpensesPdfReport() {
+      const { items, label } = getFilteredExpenses();
+      const teamName = state.team?.name || "Teamkasse";
+      const slogan =
+        state.team?.slogan || "Einfache Organisation für Vereine, Stammtische und Co.";
+
+      const totalAmount = items.reduce((s, x) => s + Number(x.amount_eur || 0), 0);
+      const cashAmount = items
+        .filter((x) => x.payment_method !== "digital")
+        .reduce((s, x) => s + Number(x.amount_eur || 0), 0);
+      const digitalAmount = items
+        .filter((x) => x.payment_method === "digital")
+        .reduce((s, x) => s + Number(x.amount_eur || 0), 0);
+
+      const rowsHtml = items.length
+        ? items
+            .map(
+              (ex, idx) => `
+              <tr>
+                <td>${idx + 1}</td>
+                <td>${escapeHtml(fmtDateTime(ex.spent_at))}</td>
+                <td><strong>${escapeHtml(ex.title)}</strong></td>
+                <td>${ex.payment_method === "digital" ? "Digital / PayPal" : "Bar"}</td>
+                <td>${ex.receipt_name ? escapeHtml(ex.receipt_name) : "–"}</td>
+                <td style="text-align:right; white-space:nowrap;"><strong>-${eur(ex.amount_eur)}</strong></td>
+              </tr>
+            `
+            )
+            .join("")
+        : `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:18px;">Keine Ausgaben im gewählten Zeitraum vorhanden.</td></tr>`;
+
+      const reportHtml = `<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <title>Ausgaben-Aufstellung – ${escapeHtml(teamName)}</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+      margin: 28px;
+      line-height: 1.45;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 4px; font-size: 1.45rem; }
+    .muted { color: #475569; font-size: 0.9rem; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
+    }
+    .box .lbl { font-size: 0.8rem; color: #475569; }
+    .box .val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 6px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      font-weight: 600;
+      border-top: 1px solid #cbd5e1;
+    }
+    tfoot td {
+      border-top: 2px solid #0f172a;
+      border-bottom: none;
+      padding-top: 10px;
+      font-size: 1rem;
+    }
+    .print-bar {
+      margin-bottom: 16px;
+      display: flex;
+      gap: 10px;
+    }
+    @media print {
+      .print-bar { display: none; }
+      body { margin: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <button onclick="window.print()" style="padding:8px 14px; font-weight:600; cursor:pointer;">Als PDF speichern / Drucken</button>
+    <button onclick="window.close()" style="padding:8px 14px; cursor:pointer;">Fenster schließen</button>
+  </div>
+
+  <div class="top">
+    <div>
+      <h1>Ausgaben-Bericht – ${escapeHtml(teamName)}</h1>
+      <div class="muted">${escapeHtml(slogan)}</div>
+      <div class="muted" style="margin-top:4px;"><strong>Zeitraum:</strong> ${escapeHtml(label)}</div>
+    </div>
+    <div class="muted" style="text-align:right;">
+      Erstellt am:<br/>
+      <strong>${escapeHtml(new Date().toLocaleString("de-DE"))}</strong>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="box">
+      <div class="lbl">Gesamtausgaben (${items.length} Posten)</div>
+      <div class="val">-${eur(totalAmount)}</div>
+    </div>
+    <div class="box">
+      <div class="lbl">Ausgezahlt Bar</div>
+      <div class="val">-${eur(cashAmount)}</div>
+    </div>
+    <div class="box">
+      <div class="lbl">Ausgezahlt Digital / PayPal</div>
+      <div class="val">-${eur(digitalAmount)}</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Datum</th>
+        <th>Verwendungszweck (wofür)</th>
+        <th>Zahlungsart</th>
+        <th>Beleg</th>
+        <th style="text-align:right;">Betrag</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsHtml}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="5" style="text-align:right;"><strong>Gesamtausgaben:</strong></td>
+        <td style="text-align:right;"><strong>-${eur(totalAmount)}</strong></td>
+      </tr>
+    </tfoot>
+  </table>
+</body>
+</html>`;
+
+      const win = window.open("", "_blank", "width=900,height=700");
+      if (!win) {
+        showToast("Bitte Pop-ups für den PDF-Export erlauben.", true);
+        return;
+      }
+      win.document.open();
+      win.document.write(reportHtml);
+      win.document.close();
+      win.focus();
+      setTimeout(() => {
+        try {
+          win.print();
+        } catch (_) {}
+      }, 250);
     }
 
     function renderPolls() {
@@ -1137,6 +1524,29 @@
       a.click();
       URL.revokeObjectURL(url);
     }
+
+    // Zeitraum-Filter für Ausgaben
+    const periodSelectEl = document.getElementById("expensePeriodSelect");
+    periodSelectEl.addEventListener("change", (e) => {
+      state.expensePeriod = e.target.value;
+      const isCustom = state.expensePeriod === "custom";
+      document.getElementById("customRangeBox").classList.toggle("hidden", !isCustom);
+      renderCalendarAndExpenses();
+    });
+
+    document.getElementById("expenseFromDate").addEventListener("change", (e) => {
+      state.expenseFromDate = e.target.value;
+      renderCalendarAndExpenses();
+    });
+
+    document.getElementById("expenseToDate").addEventListener("change", (e) => {
+      state.expenseToDate = e.target.value;
+      renderCalendarAndExpenses();
+    });
+
+    document
+      .getElementById("exportExpensesPdfBtn")
+      .addEventListener("click", openExpensesPdfReport);
 
     // Tabs
     document.querySelectorAll(".tab-btn").forEach((btn) => {
