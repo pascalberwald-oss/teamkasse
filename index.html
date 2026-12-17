@@ -5,6 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Teamkasse – Einfache Organisation für Vereine, Stammtische und Co.</title>
   <style>
+    .header-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .team-logo-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .team-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .danger-zone {
+      border-top-color: #ef4444;
+    }
     :root[data-theme="light"] {
       --bg: #e2e8f0;
       --panel: #ffffff;
