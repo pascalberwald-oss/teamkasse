@@ -765,21 +765,55 @@
         <div id="pollsList"></div>
       </div>
     </section>
-  <div class="header-inner">
-      <div class="header-brand-row">
-        <div class="brand">
-          <h1>Teamkasse</h1>
-          <p id="teamSubtitle">Einfache Organisation für Vereine, Stammtische und Co.</p>
+  <!-- KASSEN-EINSTELLUNGEN, LOGO & KONTOLÖSCHUNG -->
+    <section class="card danger-zone" style="margin-top:24px;">
+      <h2>Kassen-Startwerte, Vereinslogo & Kontohinweise</h2>
+      <p class="muted" style="margin-top:0;">
+        <strong>Hinweis zum Kassenbestand:</strong> Der Kassenstand wird aus dem Anfangsbestand plus verbuchten Geldstrafen abzüglich Kassen-Ausgaben berechnet. Es findet <strong>keine automatische Synchronisierung</strong> mit einem Bankkonto oder PayPal-Konto statt.
+      </p>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div style="background:var(--panel-2); border:1px solid var(--border-strong); border-radius:12px; padding:14px;">
+          <h3 style="margin:0 0 8px;">Anfangsbestand bei Start / bestehender Kasse</h3>
+          <p class="muted" style="margin:0 0 10px;">
+            Falls bereits Kassenbestand vorhanden ist, trage hier die Startwerte ein:
+          </p>
+          <form id="openingBalanceForm" class="form-grid">
+            <div class="form-field">
+              <label for="openingCashInput">Anfangsbestand Bar (€)</label>
+              <input id="openingCashInput" type="number" step="0.50" value="0.00" />
+            </div>
+            <div class="form-field">
+              <label for="openingDigitalInput">Anfangsbestand Digital / PayPal (€)</label>
+              <input id="openingDigitalInput" type="number" step="0.50" value="0.00" />
+            </div>
+            <div class="form-field" style="grid-column: 1 / -1;">
+              <button type="submit" class="primary small">Anfangsbestand speichern</button>
+            </div>
+          </form>
+        </div>
+
+        <div style="background:var(--panel-2); border:1px solid var(--border-strong); border-radius:12px; padding:14px;">
+          <h3 style="margin:0 0 8px;">Team- / Vereinslogo verwalten</h3>
+          <p id="logoStatusText" class="muted" style="margin:0 0 10px;">
+            Kein eigenes Logo hinterlegt.
+          </p>
+          <input id="teamLogoFileInput" type="file" accept="image/*" class="hidden" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="uploadOrReplaceLogoBtn" type="button" class="small secondary-accent">Logo hochladen / ersetzen</button>
+            <button id="deleteLogoBtn" type="button" class="small">Logo löschen</button>
+          </div>
         </div>
       </div>
 
-      <div class="controls-bar">
-        <button id="themeToggleBtn" class="small" title="Design zwischen Hell und Dunkel wechseln">🌙 Dunkel</button>
-        <select id="activeMemberSelect" title="Aktives Mitglied / Rolle wählen"></select>
-        <button id="refreshBtn" class="small">Aktualisieren</button>
-        <div id="headerTeamLogo" class="team-logo-box" title="Team- / Vereinslogo">Logo</div>
+      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
+        <h3 style="margin:0 0 6px;">Kontolöschung (inklusive aller Daten)</h3>
+        <p class="muted" style="margin:0 0 10px;">
+          Beim Löschen des Team-/Kassenkontos werden <strong>alle zugehörigen Daten endgültig entfernt</strong>: Mitglieder, Strafen &amp; Kisten, Kassen-Ausgaben, hochgeladene Belege &amp; Logos, Termine sowie Abstimmungen.
+        </p>
+        <button id="requestAccountDeletionBtn" type="button" class="small">Kontolöschung &amp; Datenlöschung anzeigen</button>
       </div>
-    </div>
+    </section>
   </main>
 
   <div id="toast" class="toast hidden"></div>
