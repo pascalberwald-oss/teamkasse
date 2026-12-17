@@ -7,88 +7,36 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f6f8f7;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
-      --primary: #15803d;
-      --primary-hover: #166534;
-      --primary-soft: #dcfce7;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --warn: #b45309;
-      --warn-soft: #fef3c7;
-      --radius: 14px;
+      --bg: #f6f8f7; --card: #ffffff; --text: #111827; --muted: #6b7280;
+      --border: #e5e7eb; --primary: #15803d; --primary-hover: #166534;
+      --primary-soft: #dcfce7; --danger: #b91c1c; --danger-soft: #fee2e2;
+      --warn: #b45309; --warn-soft: #fef3c7; --radius: 14px;
       --shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
     }
-
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
     }
-
     a { color: var(--primary); text-decoration: none; }
     a:hover { text-decoration: underline; }
-
     .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
     .container-narrow { max-width: 780px; margin: 0 auto; padding: 20px 16px; }
 
-    /* Header */
-    header.topbar {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .topbar-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-    }
+    header.topbar { background: var(--card); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+    .topbar-inner { max-width: 1120px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
     .brand-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
+      width: 40px; height: 40px; border-radius: 11px;
       background: linear-gradient(135deg, #16a34a, #14532d);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      font-weight: 800;
-      font-size: 18px;
-      overflow: hidden;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 18px; overflow: hidden; flex-shrink: 0;
     }
     .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
     .brand-title { font-weight: 800; font-size: 17px; line-height: 1.1; }
     .brand-sub { font-size: 12px; color: var(--muted); }
 
-    /* Cards & Layout */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
 
@@ -97,170 +45,49 @@
     .kpi-pos { color: var(--primary); }
     .kpi-neg { color: var(--danger); }
 
-    /* Nav Tabs */
-    .tabs {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin: 12px 0 18px;
-    }
-    .tab-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 18px; }
+    .tab-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    /* Buttons & Inputs */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      background: var(--primary);
-      color: #fff;
-      transition: background .15s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border-radius: 10px; border: 1px solid transparent;
+      font-weight: 600; font-size: 14px; cursor: pointer; background: var(--primary); color: #fff;
     }
     .btn:hover { background: var(--primary-hover); }
-    .btn-secondary {
-      background: #fff;
-      color: var(--text);
-      border-color: var(--border);
-    }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border); }
     .btn-secondary:hover { background: #f3f4f6; }
     .btn-danger { background: var(--danger); color: #fff; }
-    .btn-danger:hover { background: #991b1b; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
 
     label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
-    input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text);
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-soft);
-    }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; background: #fff; color: var(--text); }
 
-    /* Choice Chips (Kündigen / Widerrufen) */
     .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-    .chip {
-      flex: 1 1 200px;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #fff;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 500;
-      text-align: left;
-    }
-    .chip.selected {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-      color: var(--primary-hover);
-      font-weight: 700;
-    }
+    .chip { flex: 1 1 200px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; font-size: 14px; font-weight: 500; text-align: left; }
+    .chip.selected { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-hover); font-weight: 700; }
 
-    /* Tables */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
     th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
     .badge-green { background: var(--primary-soft); color: var(--primary-hover); }
-    .badge-red { background: var(--danger-soft); color: var(--danger); }
     .badge-warn { background: var(--warn-soft); color: var(--warn); }
     .badge-gray { background: #f3f4f6; color: #374151; }
 
-    /* FAQ Accordion */
-    details.faq-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 8px;
-      background: #fff;
-    }
-    details.faq-item summary {
-      font-weight: 600;
-      cursor: pointer;
-      list-style: none;
-    }
+    details.faq-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; background: #fff; }
+    details.faq-item summary { font-weight: 600; cursor: pointer; list-style: none; }
     details.faq-item p { margin: 8px 0 0; font-size: 14px; color: #374151; }
 
-    /* Toast / Undo Banner */
-    #toast-area {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 360px;
-    }
-    .toast {
-      background: #111827;
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
+    #toast-area { position: fixed; bottom: 20px; right: 20px; z-index: 50; display: flex; flex-direction: column; gap: 8px; max-width: 360px; }
+    .toast { background: #111827; color: #fff; padding: 12px 16px; border-radius: 10px; font-size: 13px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .toast.error { background: var(--danger); }
     .toast.success { background: var(--primary-hover); }
 
-    /* Footer */
-    footer.site-footer {
-      border-top: 1px solid var(--border);
-      background: var(--card);
-      margin-top: 40px;
-      padding: 20px 16px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .footer-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
+    footer.site-footer { border-top: 1px solid var(--border); background: var(--card); margin-top: 40px; padding: 20px 16px; font-size: 13px; color: var(--muted); }
+    .footer-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
     .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
     .footer-links a { color: var(--muted); font-weight: 500; }
     .footer-links a.highlight { color: var(--warn); font-weight: 600; }
@@ -270,36 +97,12 @@
     .mt-2 { margin-top: 8px; }
     .mt-4 { margin-top: 16px; }
     .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .berwald-badge {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 14px;
-      border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
-    }
-    .berwald-icon {
-      width: 54px;
-      height: 54px;
-      border-radius: 12px;
-      background: #0f172a;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 11px;
-      text-align: center;
-      line-height: 1.1;
-      flex-shrink: 0;
-    }
+    .berwald-badge { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 12px; background: #f8fafc; border: 1px solid var(--border); margin-bottom: 18px; }
+    .berwald-icon { width: 54px; height: 54px; border-radius: 12px; background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; text-align: center; line-height: 1.1; flex-shrink: 0; }
   </style>
 </head>
 <body>
 
-  <!-- TOPBAR -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand" onclick="navigate('app')">
@@ -317,7 +120,6 @@
     </div>
   </header>
 
-  <!-- VIEW: LOGIN / AUTH -->
   <main id="view-login" class="container-narrow">
     <div class="card" style="max-width:460px; margin:28px auto;">
       <div style="text-align:center; margin-bottom:18px;">
@@ -325,38 +127,27 @@
         <h1 style="margin:0; font-size:24px;">Willkommen bei Teamkasse</h1>
         <p class="muted" style="margin:6px 0 0;">Strafen, Kisten, Kassen-Umsätze, Termine & Abstimmungen zentral verwalten.</p>
       </div>
-
-      <label for="loginEmail">E-Mail-Adresse</label>
-      <input type="email" id="loginEmail" placeholder="name@verein.de" />
-
-      <label for="loginPassword">Passwort</label>
-      <input type="password" id="loginPassword" placeholder="••••••••" />
-
+      <label for="loginEmail">E-Mail-Adresse</label><input type="email" id="loginEmail" placeholder="name@verein.de" />
+      <label for="loginPassword">Passwort</label><input type="password" id="loginPassword" placeholder="••••••••" />
       <div style="display:flex; gap:8px; margin-top:16px;">
         <button class="btn" style="flex:1;" onclick="loginWithPassword()">Anmelden</button>
         <button class="btn btn-secondary" onclick="signUpWithPassword()">Registrieren</button>
       </div>
-
       <div style="text-align:center; margin-top:14px;">
         <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="sendMagicLink()">Per Magic-Link anmelden</button>
       </div>
     </div>
   </main>
 
-  <!-- VIEW: MAIN APP -->
   <main id="view-app" class="container hidden">
-    <!-- Onboarding if no team yet -->
     <section id="team-setup" class="card hidden">
-      <h2 style="margin-top:0;">Team erstellen oder beitreten</h2>
+      <h2 style="margin-top:0;">Team erstellen</h2>
       <p class="muted">Dein Konto ist noch keinem Team zugeordnet. Lege ein neues Team an, um sofort als Kassenwart zu starten.</p>
-      <label for="newTeamName">Teamname</label>
-      <input id="newTeamName" placeholder="z. B. 1. Herren FC Musterstadt" />
-      <label for="newTeamStartBalance">Startguthaben (€)</label>
-      <input id="newTeamStartBalance" type="number" step="0.01" value="0" />
+      <label for="newTeamName">Teamname</label><input id="newTeamName" placeholder="z. B. 1. Herren FC Musterstadt" />
+      <label for="newTeamStartBalance">Startguthaben (€)</label><input id="newTeamStartBalance" type="number" step="0.01" value="0" />
       <button class="btn mt-4" onclick="createTeam()">Team anlegen</button>
     </section>
 
-    <!-- Dashboard Content -->
     <div id="app-content" class="hidden">
       <nav class="tabs">
         <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Übersicht</button>
@@ -367,217 +158,96 @@
         <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">Verwaltung</button>
       </nav>
 
-      <!-- TAB: OVERVIEW -->
       <section id="tab-overview">
         <div class="grid-3">
-          <div class="card">
-            <div class="kpi-label">Aktueller Kassenstand</div>
-            <div class="kpi-val kpi-pos" id="kpiBalance">0,00 €</div>
-            <div class="muted" id="kpiStartBalance">Startguthaben: 0,00 €</div>
-          </div>
-          <div class="card">
-            <div class="kpi-label">Offene Strafen</div>
-            <div class="kpi-val kpi-neg" id="kpiOpenFines">0,00 €</div>
-            <div class="muted" id="kpiOpenCount">0 offene Posten</div>
-          </div>
-          <div class="card">
-            <div class="kpi-label">Mitglieder</div>
-            <div class="kpi-val" id="kpiMembers">0</div>
-            <div class="muted" id="kpiRoleText">Rolle: Mitglied</div>
-          </div>
+          <div class="card"><div class="kpi-label">Aktueller Kassenstand</div><div class="kpi-val kpi-pos" id="kpiBalance">0,00 €</div><div class="muted" id="kpiStartBalance">Startguthaben: 0,00 €</div></div>
+          <div class="card"><div class="kpi-label">Offene Strafen</div><div class="kpi-val kpi-neg" id="kpiOpenFines">0,00 €</div><div class="muted" id="kpiOpenCount">0 offene Posten</div></div>
+          <div class="card"><div class="kpi-label">Mitglieder</div><div class="kpi-val" id="kpiMembers">0</div><div class="muted" id="kpiRoleText">Rolle: member</div></div>
         </div>
-
         <div class="grid-2">
-          <div class="card">
-            <h3 style="margin-top:0;">Nächste Termine</h3>
-            <div id="overviewEvents" class="muted">Keine bevorstehenden Termine.</div>
-          </div>
-          <div class="card">
-            <h3 style="margin-top:0;">Offene Abstimmungen</h3>
-            <div id="overviewPolls" class="muted">Aktuell keine Abstimmungen.</div>
-          </div>
+          <div class="card"><h3 style="margin-top:0;">Nächste Termine</h3><div id="overviewEvents" class="muted">Keine bevorstehenden Termine.</div></div>
+          <div class="card"><h3 style="margin-top:0;">Offene Abstimmungen</h3><div id="overviewPolls" class="muted">Aktuell keine Abstimmungen.</div></div>
         </div>
       </section>
 
-      <!-- TAB: FINES & ITEMS -->
       <section id="tab-fines" class="hidden">
         <div class="card admin-only hidden">
           <h3 style="margin-top:0;">Strafe oder Sachleistung erfassen</h3>
           <div class="grid-3">
-            <div>
-              <label for="fineMember">Mitglied</label>
-              <select id="fineMember"></select>
-            </div>
-            <div>
-              <label for="fineRule">Regel (optional)</label>
-              <select id="fineRule" onchange="applyPenaltyRule()"></select>
-            </div>
-            <div>
-              <label for="fineAmount">Betrag (€) / Menge</label>
-              <input id="fineAmount" type="number" step="0.50" value="5" />
-            </div>
+            <div><label for="fineMember">Mitglied</label><select id="fineMember"></select></div>
+            <div><label for="fineRule">Regel (optional)</label><select id="fineRule" onchange="applyPenaltyRule()"></select></div>
+            <div><label for="fineAmount">Betrag (€) / Menge</label><input id="fineAmount" type="number" step="0.50" value="5" /></div>
           </div>
           <div class="grid-2">
-            <div>
-              <label for="fineDesc">Beschreibung</label>
-              <input id="fineDesc" placeholder="z. B. Zu spät zum Training" />
-            </div>
-            <div>
-              <label for="fineType">Typ</label>
-              <select id="fineType">
-                <option value="money">Geldstrafe (€)</option>
-                <option value="crate">Kiste / Sachleistung</option>
-              </select>
-            </div>
+            <div><label for="fineDesc">Beschreibung</label><input id="fineDesc" placeholder="z. B. Zu spät zum Training" /></div>
+            <div><label for="fineType">Typ</label><select id="fineType"><option value="money">Geldstrafe (€)</option><option value="crate">Kiste / Sachleistung</option></select></div>
           </div>
           <button class="btn mt-4" onclick="addFine()">Eintrag speichern</button>
         </div>
-
         <div class="card">
-          <div class="flex-between">
-            <h3 style="margin:0;">Alle Strafen & Sachleistungen</h3>
-            <span class="badge badge-gray member-only hidden">Nur Leseansicht</span>
-          </div>
+          <div class="flex-between"><h3 style="margin:0;">Alle Strafen & Sachleistungen</h3><span class="badge badge-gray member-only hidden">Nur Leseansicht</span></div>
           <div class="table-wrap mt-2">
-            <table>
-              <thead>
-                <tr>
-                  <th>Mitglied</th>
-                  <th>Beschreibung</th>
-                  <th>Betrag / Art</th>
-                  <th>Status</th>
-                  <th class="admin-only hidden">Aktion</th>
-                </tr>
-              </thead>
-              <tbody id="finesTableBody"></tbody>
-            </table>
+            <table><thead><tr><th>Mitglied</th><th>Beschreibung</th><th>Betrag / Art</th><th>Status</th><th class="admin-only hidden">Aktion</th></tr></thead><tbody id="finesTableBody"></tbody></table>
           </div>
         </div>
       </section>
 
-      <!-- TAB: TRANSACTIONS -->
       <section id="tab-transactions" class="hidden">
         <div class="card admin-only hidden">
           <h3 style="margin-top:0;">Einzahlung oder Ausgabe buchen</h3>
           <div class="grid-3">
-            <div>
-              <label for="txType">Art</label>
-              <select id="txType">
-                <option value="expense">Ausgabe (-)</option>
-                <option value="income">Einzahlung (+)</option>
-              </select>
-            </div>
-            <div>
-              <label for="txAmount">Betrag (€)</label>
-              <input id="txAmount" type="number" step="0.01" placeholder="25.00" />
-            </div>
-            <div>
-              <label for="txDate">Datum</label>
-              <input id="txDate" type="date" />
-            </div>
+            <div><label for="txType">Art</label><select id="txType"><option value="expense">Ausgabe (-)</option><option value="income">Einzahlung (+)</option></select></div>
+            <div><label for="txAmount">Betrag (€)</label><input id="txAmount" type="number" step="0.01" placeholder="25.00" /></div>
+            <div><label for="txDate">Datum</label><input id="txDate" type="date" /></div>
           </div>
           <div class="grid-2">
-            <div>
-              <label for="txDesc">Verwendungszweck</label>
-              <input id="txDesc" placeholder="z. B. Getränke Heimspiel" />
-            </div>
-            <div>
-              <label for="txReceipt">Beleg (Foto / PDF, optional)</label>
-              <input id="txReceipt" type="file" accept="image/*,.pdf" />
-            </div>
+            <div><label for="txDesc">Verwendungszweck</label><input id="txDesc" placeholder="z. B. Getränke Heimspiel" /></div>
+            <div><label for="txReceipt">Beleg (Foto / PDF, optional)</label><input id="txReceipt" type="file" accept="image/*,.pdf" /></div>
           </div>
           <button class="btn mt-4" onclick="addTransaction()">Buchung speichern</button>
         </div>
-
         <div class="card">
-          <div class="flex-between">
-            <h3 style="margin:0;">Kassenbuch</h3>
-            <span class="badge badge-gray member-only hidden">Nur Leseansicht</span>
-          </div>
+          <div class="flex-between"><h3 style="margin:0;">Kassenbuch</h3><span class="badge badge-gray member-only hidden">Nur Leseansicht</span></div>
           <div class="table-wrap mt-2">
-            <table>
-              <thead>
-                <tr>
-                  <th>Datum</th>
-                  <th>Verwendungszweck</th>
-                  <th>Betrag</th>
-                  <th>Beleg</th>
-                  <th class="admin-only hidden">Aktion</th>
-                </tr>
-              </thead>
-              <tbody id="txTableBody"></tbody>
-            </table>
+            <table><thead><tr><th>Datum</th><th>Verwendungszweck</th><th>Betrag</th><th>Beleg</th><th class="admin-only hidden">Aktion</th></tr></thead><tbody id="txTableBody"></tbody></table>
           </div>
         </div>
       </section>
 
-      <!-- TAB: CALENDAR -->
       <section id="tab-calendar" class="hidden">
         <div class="card admin-only hidden">
           <h3 style="margin-top:0;">Termin anlegen</h3>
           <div class="grid-3">
-            <div>
-              <label for="evTitle">Titel</label>
-              <input id="evTitle" placeholder="z. B. Mannschaftsabend" />
-            </div>
-            <div>
-              <label for="evDate">Datum & Uhrzeit</label>
-              <input id="evDate" type="datetime-local" />
-            </div>
-            <div>
-              <label for="evLocation">Ort (optional)</label>
-              <input id="evLocation" placeholder="Vereinsheim" />
-            </div>
+            <div><label for="evTitle">Titel</label><input id="evTitle" placeholder="z. B. Mannschaftsabend" /></div>
+            <div><label for="evDate">Datum & Uhrzeit</label><input id="evDate" type="datetime-local" /></div>
+            <div><label for="evLocation">Ort (optional)</label><input id="evLocation" placeholder="Vereinsheim" /></div>
           </div>
           <button class="btn mt-4" onclick="addEvent()">Termin speichern</button>
         </div>
-
-        <div class="card">
-          <h3 style="margin-top:0;">Bevorstehende Termine (nächste 6 Monate)</h3>
-          <div id="upcomingEventsList"></div>
-        </div>
-
-        <div class="card">
-          <details>
-            <summary style="cursor:pointer; font-weight:700;">Vergangene Termine anzeigen</summary>
-            <div id="pastEventsList" class="mt-2"></div>
-          </details>
-        </div>
+        <div class="card"><h3 style="margin-top:0;">Bevorstehende Termine (nächste 6 Monate)</h3><div id="upcomingEventsList"></div></div>
+        <div class="card"><details><summary style="cursor:pointer;font-weight:700;">Vergangene Termine anzeigen</summary><div id="pastEventsList" class="mt-2"></div></details></div>
       </section>
 
-      <!-- TAB: POLLS -->
       <section id="tab-polls" class="hidden">
         <div class="card admin-only hidden">
           <h3 style="margin-top:0;">Neue Abstimmung starten</h3>
-          <label for="pollQuestion">Frage</label>
-          <input id="pollQuestion" placeholder="z. B. Wohin geht die Abschlussfahrt?" />
-          <label for="pollOptions">Optionen (eine pro Zeile)</label>
-          <textarea id="pollOptions" rows="3" placeholder="Mallorca&#10;Willingen&#10;Nordsee"></textarea>
+          <label for="pollQuestion">Frage</label><input id="pollQuestion" placeholder="z. B. Wohin geht die Abschlussfahrt?" />
+          <label for="pollOptions">Optionen (eine pro Zeile)</label><textarea id="pollOptions" rows="3" placeholder="Mallorca&#10;Willingen&#10;Nordsee"></textarea>
           <button class="btn mt-4" onclick="createPoll()">Abstimmung erstellen</button>
         </div>
-
         <div id="pollsList"></div>
       </section>
 
-      <!-- TAB: SETTINGS (ADMIN ONLY) -->
       <section id="tab-settings" class="hidden">
         <div class="card admin-only hidden">
           <h3 style="margin-top:0;">Team-Einstellungen & Startguthaben</h3>
           <div class="grid-2">
-            <div>
-              <label for="setTeamName">Teamname</label>
-              <input id="setTeamName" />
-            </div>
-            <div>
-              <label for="setStartBalance">Startguthaben (€)</label>
-              <input id="setStartBalance" type="number" step="0.01" />
-            </div>
+            <div><label for="setTeamName">Teamname</label><input id="setTeamName" /></div>
+            <div><label for="setStartBalance">Startguthaben (€)</label><input id="setStartBalance" type="number" step="0.01" /></div>
           </div>
-          <label for="setLogoFile">Team-Logo hochladen</label>
-          <input id="setLogoFile" type="file" accept="image/*" />
+          <label for="setLogoFile">Team-Logo hochladen</label><input id="setLogoFile" type="file" accept="image/*" />
           <button class="btn mt-4" onclick="saveTeamSettings()">Einstellungen speichern</button>
         </div>
-
         <div class="card admin-only hidden">
           <h3 style="margin-top:0;">Strafenkatalog (Regeln)</h3>
           <div class="grid-3">
@@ -587,213 +257,388 @@
           </div>
           <div id="rulesList" class="mt-2"></div>
         </div>
-
         <div class="card">
           <h3 style="margin-top:0;">Mitglieder & Rollen</h3>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr><th>Name / E-Mail</th><th>Rolle</th></tr>
-              </thead>
-              <tbody id="membersTableBody"></tbody>
-            </table>
-          </div>
+          <div class="table-wrap"><table><thead><tr><th>Name</th><th>Rolle</th></tr></thead><tbody id="membersTableBody"></tbody></table></div>
         </div>
-
         <div class="card admin-only hidden" style="border-color:#fecaca;">
-          <h3 style="margin-top:0; color:var(--danger);">Gefahrenbereich</h3>
-          <p class="muted">Hier kannst du dein Team-Konto bzw. die Kontolöschung anfordern. Alternativ jederzeit per E-Mail an <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a>.</p>
+          <h3 style="margin-top:0;color:var(--danger);">Gefahrenbereich</h3>
+          <p class="muted">Kontolöschung anfordern: <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a></p>
           <button class="btn btn-danger btn-sm" onclick="requestAccountDeletion()">Kontolöschung anfragen</button>
         </div>
       </section>
     </div>
   </main>
-
-  <!-- VIEW: IMPRESSUM -->
   <main id="view-impressum" class="container-narrow hidden">
     <div class="card">
       <h1 style="margin-top:0;">Impressum</h1>
-      <div class="berwald-badge">
-        <div class="berwald-icon">BERWALD<br/>DIGITALWERK</div>
-        <div>
-          <div class="muted">Teamkasse ist ein Angebot von</div>
-          <strong>Berwald Digitalwerk</strong>
-        </div>
-      </div>
-
+      <div class="berwald-badge"><div class="berwald-icon">BERWALD<br/>DIGITALWERK</div><div><div class="muted">Teamkasse ist ein Angebot von</div><strong>Berwald Digitalwerk</strong></div></div>
       <h3>Angaben gemäß § 5 DDG</h3>
-      <p>
-        Berwald Digitalwerk<br />
-        Inhaber: Pascal Berwald<br />
-        Wikbertstraße 10<br />
-        48691 Vreden<br />
-        Deutschland
-      </p>
-
+      <p>Berwald Digitalwerk<br/>Inhaber: Pascal Berwald<br/>Wikbertstraße 10<br/>48691 Vreden<br/>Deutschland</p>
       <h3>Kontakt</h3>
-      <p>
-        E-Mail: <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a><br />
-        Website: <a href="https://berwald-digitalwerk.de" target="_blank" rel="noopener">https://berwald-digitalwerk.de</a>
-      </p>
-
+      <p>E-Mail: <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a><br/>Website: <a href="https://berwald-digitalwerk.de" target="_blank" rel="noopener">https://berwald-digitalwerk.de</a></p>
       <h3>Umsatzsteuer</h3>
       <p>Kleinunternehmer im Sinne von § 19 UStG – es wird keine Umsatzsteuer berechnet und daher keine Umsatzsteuer-Identifikationsnummer ausgewiesen.</p>
-
       <h3>Redaktionell verantwortlich (§ 18 Abs. 2 MStV)</h3>
-      <p>
-        Pascal Berwald<br />
-        Wikbertstraße 10<br />
-        48691 Vreden
-      </p>
-
+      <p>Pascal Berwald<br/>Wikbertstraße 10<br/>48691 Vreden</p>
       <h3>Verbraucherstreitbeilegung</h3>
       <p>Hinweis nach § 36 VSBG: Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
-
       <button class="btn btn-secondary mt-4" onclick="navigate('app')">← Zurück</button>
     </div>
   </main>
 
-  <!-- VIEW: DATENSCHUTZ -->
   <main id="view-datenschutz" class="container-narrow hidden">
     <div class="card">
       <h1 style="margin-top:0;">Datenschutzerklärung</h1>
-      <p class="muted">Stand: Dezember 2026. Diese Datenschutzerklärung informiert dich nach Art. 13 DSGVO darüber, welche personenbezogenen Daten wir bei der Nutzung der Web-App „Teamkasse“ verarbeiten, zu welchen Zwecken und auf welcher Rechtsgrundlage.</p>
-
+      <p class="muted">Stand: Dezember 2026. Information nach Art. 13 DSGVO zur Web-App „Teamkasse“.</p>
       <h3>1. Verantwortlicher</h3>
-      <p>
-        Berwald Digitalwerk<br />
-        Pascal Berwald<br />
-        Wikbertstraße 10, 48691 Vreden<br />
-        E-Mail: <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a>
-      </p>
-      <p>Ein Datenschutzbeauftragter ist gesetzlich nicht vorgeschrieben und nicht benannt.</p>
-
-      <h3>2. Überblick: welche Daten wir verarbeiten</h3>
-      <ul>
-        <li><strong>Kontodaten:</strong> E-Mail-Adresse, Benutzer-ID, Anzeigename sowie deine Rolle im Team (z. B. Kassenwart, Stellvertreter, Admin, Mitglied).</li>
-        <li><strong>Team- und Kasseninhalte:</strong> Strafen und Sachleistungen, Strafenkatalog, Kassen-Umsätze (Einzahlungen/Ausgaben), Termine, Abstimmungen und abgegebene Stimmen.</li>
-        <li><strong>Hochgeladene Dateien:</strong> Fotos oder PDFs von Kassenbelegen sowie optionale Team-Logos.</li>
-        <li><strong>Technische Daten:</strong> IP-Adresse, Zeitpunkt, Browser- und Gerätetyp zur sicheren und stabilen Bereitstellung.</li>
-      </ul>
-      <p>Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der App/Vertrag), Art. 6 Abs. 1 lit. c DSGVO (gesetzliche Pflichten) sowie Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an sicherem Betrieb und Missbrauchsschutz).</p>
-
-      <h3>3. Hosting und Auslieferung</h3>
-      <p>Das Frontend der Web-App wird über GitHub Pages (GitHub, Inc., USA) ausgeliefert. Dabei werden technische Verbindungsdaten (insbesondere die IP-Adresse) verarbeitet, um die Seite auszuliefern und vor Angriffen zu schützen (Art. 6 Abs. 1 lit. b und f DSGVO). Soweit Daten in die USA übermittelt werden, stützt sich die Übermittlung auf EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO) bzw. das EU-US Data Privacy Framework (Art. 45 DSGVO).</p>
-
-      <h3>4. Anmeldung, Datenbank und Dateispeicher (Supabase)</h3>
-      <p>Authentifizierung, Datenbank und Dateispeicher (u. a. für Belege und Logos) werden bei Supabase (Supabase Inc., USA) betrieben. Der Speicher für Belege ist nicht öffentlich; zum Ansehen erzeugt die App zeitlich begrenzte, signierte Abruf-Links. Mit Supabase besteht ein Auftragsverarbeitungsvertrag (Art. 28 DSGVO) einschließlich EU-Standardvertragsklauseln. Eine automatisierte Entscheidungsfindung nach Art. 22 DSGVO findet nicht statt.</p>
-
-      <h3>5. Kündigungen und Widerrufe</h3>
-      <p>Wenn du die Formulare „Verträge hier kündigen“ oder „Vertrag widerrufen“ nutzt, verarbeiten wir die eingegebenen Daten zur Bearbeitung, Bestätigung und zum gesetzlichen Nachweis (Art. 6 Abs. 1 lit. b, c und f DSGVO). Nachweisprotokolle werden für 3 Jahre (regelmäßige Verjährungsfrist ab Jahresende) gespeichert.</p>
-
-      <h3>6. Speicherdauer und Kontolöschung</h3>
-      <p>Wir speichern deine Daten, solange dein Konto besteht. Einzelne Einträge können durch berechtigte Team-Rollen (Kassenwart/Admin/Stellvertreter) entfernt werden. Die vollständige Löschung deines Kontos kannst du in der Verwaltung oder per E-Mail an <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a> beantragen.</p>
-
-      <h3>7. Deine Rechte</h3>
-      <p>Du hast das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20), Widerspruch (Art. 21) sowie Widerruf erteilter Einwilligungen (Art. 7 Abs. 3 DSGVO).</p>
-      <p>Zuständige Aufsichtsbehörde (Art. 77 DSGVO):<br />
-        Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW)<br />
-        Kavalleriestraße 2–4, 40213 Düsseldorf (<a href="https://www.ldi.nrw.de" target="_blank" rel="noopener">https://www.ldi.nrw.de</a>)
-      </p>
-
+      <p>Berwald Digitalwerk, Pascal Berwald, Wikbertstraße 10, 48691 Vreden, E-Mail: <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a>. Ein Datenschutzbeauftragter ist gesetzlich nicht vorgeschrieben.</p>
+      <h3>2. Verarbeitete Daten & Rechtsgrundlagen</h3>
+      <p>Verarbeitet werden Kontodaten, Team-/Kasseninhalte (Strafen, Kisten, Umsätze, Termine, Abstimmungen), hochgeladene Belege/Logos sowie technische Verbindungsdaten (Art. 6 Abs. 1 lit. b, c und f DSGVO). Keine automatisierte Entscheidungsfindung nach Art. 22 DSGVO.</p>
+      <h3>3. Hosting & Supabase</h3>
+      <p>Auslieferung über GitHub Pages; Authentifizierung, Datenbank und Storage über Supabase (AVV nach Art. 28 DSGVO, EU-Standardvertragsklauseln / DPF). Belege sind nicht öffentlich und werden über signierte URLs abgerufen.</p>
+      <h3>4. Kündigungen, Widerrufe & Rechte</h3>
+      <p>Kündigungs-/Widerrufsdaten werden zur Bearbeitung und Nachweisführung (3 Jahre Verjährungsfrist) gespeichert. Rechte nach Art. 15–21 DSGVO sowie Beschwerderecht bei der LDI NRW (Kavalleriestraße 2–4, 40213 Düsseldorf, <a href="https://www.ldi.nrw.de" target="_blank" rel="noopener">www.ldi.nrw.de</a>).</p>
       <button class="btn btn-secondary mt-4" onclick="navigate('app')">← Zurück</button>
     </div>
   </main>
 
-  <!-- VIEW: AGB -->
   <main id="view-agb" class="container-narrow hidden">
     <div class="card">
       <h1 style="margin-top:0;">Allgemeine Geschäftsbedingungen (AGB)</h1>
-      <p class="muted">Allgemeine Geschäftsbedingungen von Berwald Digitalwerk, Inhaber Pascal Berwald, Wikbertstraße 10, 48691 Vreden („wir“) für die Web-App „Teamkasse“. Stand: Dezember 2026.</p>
-
-      <h3>§ 1 Geltungsbereich</h3>
-      <p>Diese AGB gelten für alle Verträge über die Nutzung der Web-App Teamkasse zwischen uns und dir – als Verbraucher (§ 13 BGB), Verein oder Unternehmer (§ 14 BGB).</p>
-
-      <h3>§ 2 Leistungsbeschreibung</h3>
-      <p>Teamkasse ist eine digitale Organisationshilfe für Mannschafts- und Vereinskassen (u. a. Verwaltung von Mitgliedern und Rollen, Strafen & Sachleistungen, Kassen-Umsätzen inkl. Beleg-Upload, Terminen und Abstimmungen). Alle Einträge und Salden sind unverbindliche Organisationshilfen und ersetzen keine steuerliche oder rechtliche Buchführung.</p>
-
-      <h3>§ 3 Konto, Rollen und Pflichten</h3>
-      <p>Die Nutzung setzt ein Benutzerkonto voraus. Du bist verpflichtet, deine Zugangsdaten vertraulich zu behandeln und nur Inhalte bzw. Belege hochzuladen, zu deren Speicherung du berechtigt bist. Automatisierte Zugriffe oder das Umgehen von Sicherheits- und Rollenmechanismen sind unzulässig.</p>
-
-      <h3>§ 4 Preise & Zahlungen</h3>
-      <p>Sofern kostenpflichtige Tarife vereinbart werden, handelt es sich bei allen angegebenen Preisen um Endpreise. Gemäß § 19 UStG (Kleinunternehmerregelung) wird keine Umsatzsteuer berechnet.</p>
-
-      <h3>§ 5 Laufzeit, Kündigung & Widerrufsrecht</h3>
-      <p>Kostenlose Zugänge können jederzeit beendet werden. Für kostenpflichtige Tarife gelten die jeweils im Bestellprozess genannten Laufzeiten und Fristen. Verbraucher haben bei kostenpflichtigen Verträgen ein 14-tägiges Widerrufsrecht gemäß den gesetzlichen Bestimmungen. Kündigungen und Widerrufe können jederzeit formlos per E-Mail an <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a> oder über die Links im Footer erklärt werden.</p>
-
-      <h3>§ 6 Haftung</h3>
-      <p>Wir haften unbeschränkt bei Vorsatz, grober Fahrlässigkeit sowie bei Verletzung von Leben, Körper oder Gesundheit. Bei leicht fahrlässiger Verletzung wesentlicher Vertragspflichten ist die Haftung auf den vertragstypischen, vorhersehbaren Schaden begrenzt. Im Übrigen ist die Haftung für leichte Fahrlässigkeit ausgeschlossen. Gesetzliche Verbraucherrechte bleiben unberührt.</p>
-
-      <h3>§ 7 Schlussbestimmungen</h3>
-      <p>Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts. Zur Teilnahme an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle sind wir nicht bereit oder verpflichtet (§ 36 VSBG).</p>
-
+      <p class="muted">Berwald Digitalwerk, Inhaber Pascal Berwald, Wikbertstraße 10, 48691 Vreden – Web-App „Teamkasse“. Stand: Dezember 2026.</p>
+      <h3>§ 1 Geltungsbereich & § 2 Leistung</h3>
+      <p>Teamkasse ist eine digitale Organisationshilfe für Mannschafts- und Vereinskassen und ersetzt keine steuerliche oder rechtliche Buchführung.</p>
+      <h3>§ 3 Rollen & Pflichten</h3>
+      <p>Nur berechtigte Team-Rollen (`treasurer`, `admin`, `deputy`) verwalten Kasse, Regeln und Termine. Unbefugte Eingriffe oder rechtswidrige Uploads sind unzulässig.</p>
+      <h3>§ 4 Preise (§ 19 UStG), § 5 Kündigung & Widerruf, § 6 Haftung & § 7 Recht</h3>
+      <p>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet. Verbraucher haben bei kostenpflichtigen Verträgen ein 14-tägiges Widerrufsrecht. Es gilt deutsches Recht (§ 36 VSBG: keine Teilnahme an Verbraucherschlichtungsverfahren).</p>
       <button class="btn btn-secondary mt-4" onclick="navigate('app')">← Zurück</button>
     </div>
   </main>
 
-  <!-- VIEW: FAQ -->
   <main id="view-faq" class="container-narrow hidden">
     <div class="card">
       <h1 style="margin-top:0;">Hilfe / FAQ</h1>
-      <p class="muted">Antworten auf die häufigsten Fragen rund um Teamkasse. Weitere Fragen beantworten wir gern unter <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a>.</p>
-
-      <h3>Anmeldung & Rollen</h3>
-      <details class="faq-item">
-        <summary>Wie melde ich mich an?</summary>
-        <p>Du kannst dich mit deiner E-Mail-Adresse und einem Passwort oder bequem per Magic-Link anmelden.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Wer darf Strafen, Umsätze und Termine bearbeiten?</summary>
-        <p>Nur Konten mit der Rolle <strong>Kassenwart (treasurer)</strong>, <strong>Admin</strong> oder <strong>Stellvertreter (deputy)</strong> dürfen Daten anlegen, ändern oder als bezahlt markieren. Reguläre Mitglieder haben eine transparente Leseansicht.</p>
-      </details>
-
-      <h3>Kasse, Strafen & Belege</h3>
-      <details class="faq-item">
-        <summary>Wie wird der aktuelle Kassenstand berechnet?</summary>
-        <p>Der Kassenstand ergibt sich aus dem Startguthaben zuzüglich bezahlter Geldstrafen und Einzahlungen sowie abzüglich aller Ausgaben.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Wer kann hochgeladene Kassenbelege sehen?</summary>
-        <p>Belege werden nicht öffentlich gespeichert. Zum Öffnen erzeugt die App einen temporären, signierten Link für dein Team.</p>
-      </details>
-
-      <h3>Termine & Abstimmungen</h3>
-      <details class="faq-item">
-        <summary>Wie funktioniert die Terminübersicht?</summary>
-        <p>Du siehst alle kommenden Termine der nächsten 6 Monate. Ältere Termine werden automatisch in den ausklappbaren Bereich „Vergangene Termine“ verschoben.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Sieht man bei Abstimmungen, wer wofür gestimmt hat?</summary>
-        <p>Ja, für volle Transparenz im Team wird unter jeder Option angezeigt, welche Mitglieder dafür gestimmt haben.</p>
-      </details>
-
-      <h3>Datenschutz & Konto löschen</h3>
-      <details class="faq-item">
-        <summary>Wie lösche ich mein Konto?</summary>
-        <p>Unter <em>Verwaltung › Gefahrenbereich</em> oder per E-Mail an <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a> von deiner registrierten E-Mail-Adresse aus.</p>
-      </details>
-
+      <p class="muted">Fragen & Support: <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a></p>
+      <details class="faq-item"><summary>Wer darf Strafen, Umsätze und Termine bearbeiten?</summary><p>Nur Konten mit der Rolle <strong>treasurer</strong>, <strong>admin</strong> oder <strong>deputy</strong>. Reguläre Mitglieder haben eine Leseansicht und können abstimmen.</p></details>
+      <details class="faq-item"><summary>Wie funktioniert die Terminübersicht?</summary><p>Angezeigt werden kommende Termine der nächsten 6 Monate; ältere Termine liegen unter „Vergangene Termine“.</p></details>
+      <details class="faq-item"><summary>Sind Stimmen bei Abstimmungen sichtbar?</summary><p>Ja, unter jeder Option wird angezeigt, welche Mitglieder abgestimmt haben.</p></details>
       <button class="btn btn-secondary mt-4" onclick="navigate('app')">← Zurück</button>
     </div>
   </main>
 
-  <!-- VIEW: KÜNDIGEN -->
   <main id="view-kuendigen" class="container-narrow hidden">
     <div class="card">
       <h1 style="margin-top:0;">Verträge hier kündigen</h1>
-      <p class="muted">Hier kannst du dein Teamkasse-Abo kündigen – auch ohne Anmeldung. Du erhältst sofort eine Bestätigung mit Datum und Uhrzeit.</p>
-
+      <p class="muted">Kündigung auch ohne Anmeldung möglich. Du erhältst sofort eine Bestätigung mit Datum und Uhrzeit.</p>
       <div class="grid-2">
-        <div>
-          <label for="cancelName">Vor- und Nachname / Team *</label>
-          <input id="cancelName" placeholder="Max Mustermann / FC Muster" />
-        </div>
-        <div>
-          <label for="cancelEmail">E-Mail-Adresse deines Kontos *</label>
-          <input id="cancelEmail" type="email" placeholder="name@verein.de" />
-        </div>
+        <div><label for="cancelName">Vor- und Nachname / Team *</label><input id="cancelName" placeholder="Max Mustermann / FC Muster" /></div>
+        <div><label for="cancelEmail">E-Mail-Adresse deines Kontos *</label><input id="cancelEmail" type="email" placeholder="name@verein.de" /></div>
       </div>
-
       <label>Art der Kündigung</label>
       <div class="chip-group" id="cancelTypeGroup">
-        <button type="button" class="chip selected" onclick="
+        <button type="button" class="chip selected" onclick="selectChip(this,'cancelTypeGroup')">Ordentliche Kündigung</button>
+        <button type="button" class="chip" onclick="selectChip(this,'cancelTypeGroup')">Außerordentliche (fristlose) Kündigung</button>
+      </div>
+      <label>Zeitpunkt</label>
+      <div class="chip-group" id="cancelWhenGroup">
+        <button type="button" class="chip selected" onclick="selectChip(this,'cancelWhenGroup')">Zum nächstmöglichen Zeitpunkt</button>
+        <button type="button" class="chip" onclick="selectChip(this,'cancelWhenGroup')">Zu einem bestimmten Datum</button>
+      </div>
+      <label for="cancelRef">Kunden- oder Rechnungsnummer (optional)</label><input id="cancelRef" placeholder="Optional" />
+      <div id="cancelResult" class="hidden mt-4" style="padding:12px;border-radius:10px;background:var(--primary-soft);color:var(--primary-hover);font-weight:600;"></div>
+      <button class="btn mt-4" onclick="submitCancellation()">Jetzt kündigen</button>
+    </div>
+  </main>
+
+  <main id="view-widerruf" class="container-narrow hidden">
+    <div class="card">
+      <div style="font-size:12px;font-weight:700;color:var(--warn);text-transform:uppercase;">Schritt 1 von 2</div>
+      <h1 style="margin:4px 0 6px;">Vertrag widerrufen</h1>
+      <p class="muted">Widerruf innerhalb von 14 Tagen nach Vertragsschluss.</p>
+      <div class="grid-2">
+        <div><label for="revokeName">Vor- und Nachname *</label><input id="revokeName" placeholder="Max Mustermann" /></div>
+        <div><label for="revokeEmail">E-Mail-Adresse des Kontos *</label><input id="revokeEmail" type="email" placeholder="name@verein.de" /></div>
+      </div>
+      <label for="revokeDate">Ungefähres Bestelldatum *</label><input id="revokeDate" type="date" style="max-width:260px;" />
+      <p class="muted mt-4">Zur Wahrung der Frist genügt das rechtzeitige Absenden. <a href="#" onclick="navigate('kuendigen');return false;">Verträge hier kündigen</a>.</p>
+      <div id="revokeResult" class="hidden mt-4" style="padding:12px;border-radius:10px;background:var(--primary-soft);color:var(--primary-hover);font-weight:600;"></div>
+      <button class="btn mt-2" onclick="submitRevocation()">Weiter zur Bestätigung</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>© 2026 Berwald Digitalwerk – Teamkasse</div>
+      <div class="footer-links">
+        <a href="#" onclick="navigate('impressum');return false;">Impressum</a>
+        <a href="#" onclick="navigate('datenschutz');return false;">Datenschutz</a>
+        <a href="#" onclick="navigate('agb');return false;">AGB</a>
+        <a href="#" onclick="navigate('faq');return false;">Hilfe / FAQ</a>
+        <a href="#" class="highlight" onclick="navigate('kuendigen');return false;">Verträge hier kündigen</a>
+        <a href="#" class="highlight" onclick="navigate('widerruf');return false;">Vertrag widerrufen</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-area"></div>
+
+  <script>
+    // SUPABASE KONFIGURATION – HIER DEINE WERTE EINTRAGEN
+    const SUPABASE_URL = "https://tizswbspoivrcwvoqfab.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_v_eqldIwoIuIumo9GAw5Bw_PMokr6Wv";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const ADMIN_ROLES = ["treasurer", "admin", "deputy"];
+    let state = { user: null, team: null, role: "member", members: [], rules: [], fines: [], transactions: [], events: [], polls: [], pollOptions: [], pollVotes: [] };
+    const isAdmin = () => ADMIN_ROLES.includes(state.role);
+    const eur = (n) => Number(n || 0).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+    const fmtDate = (d) => d ? new Date(d).toLocaleDateString("de-DE") : "–";
+    const fmtDateTime = (d) => d ? new Date(d).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" }) : "–";
+
+    function toast(msg, type = "default", undoFn = null) {
+      const area = document.getElementById("toast-area");
+      const el = document.createElement("div");
+      el.className = "toast " + (type === "error" ? "error" : type === "success" ? "success" : "");
+      el.innerHTML = `<span>${msg}</span>`;
+      if (undoFn) {
+        const b = document.createElement("button");
+        b.className = "btn btn-sm btn-secondary"; b.textContent = "Rückgängig";
+        b.onclick = async () => { await undoFn(); el.remove(); };
+        el.appendChild(b);
+      }
+      area.appendChild(el);
+      setTimeout(() => el.remove(), undoFn ? 7000 : 3800);
+    }
+
+    function navigate(view) {
+      ["login", "app", "impressum", "datenschutz", "agb", "faq", "kuendigen", "widerruf"].forEach(v => document.getElementById("view-" + v)?.classList.add("hidden"));
+      const target = view === "app" && !state.user ? "login" : view;
+      document.getElementById("view-" + target)?.classList.remove("hidden");
+      document.getElementById("btnBackToApp").classList.toggle("hidden", target === "app" || target === "login");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      ["overview", "fines", "transactions", "calendar", "polls", "settings"].forEach(t => document.getElementById("tab-" + t)?.classList.toggle("hidden", t !== tab));
+    }
+
+    function selectChip(btn, groupId) {
+      document.querySelectorAll(`#${groupId} .chip`).forEach(c => c.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function applyRBAC() {
+      const admin = isAdmin();
+      document.querySelectorAll(".admin-only").forEach(el => el.classList.toggle("hidden", !admin));
+      document.querySelectorAll(".member-only").forEach(el => el.classList.toggle("hidden", admin));
+      const badge = document.getElementById("userRoleBadge");
+      if (state.user) {
+        badge.classList.remove("hidden");
+        badge.textContent = admin ? `Rolle: ${state.role}` : "Mitglied (Lesen)";
+        badge.className = "badge " + (admin ? "badge-green" : "badge-gray");
+      } else badge.classList.add("hidden");
+      document.getElementById("kpiRoleText").textContent = "Rolle: " + state.role;
+    }
+
+    async function loginWithPassword() {
+      const { error } = await sb.auth.signInWithPassword({ email: document.getElementById("loginEmail").value.trim(), password: document.getElementById("loginPassword").value });
+      if (error) return toast(error.message, "error");
+      await initSession();
+    }
+
+    async function signUpWithPassword() {
+      const { error } = await sb.auth.signUp({ email: document.getElementById("loginEmail").value.trim(), password: document.getElementById("loginPassword").value });
+      if (error) return toast(error.message, "error");
+      toast("Registrierung erfolgreich! Bitte E-Mail prüfen oder anmelden.", "success");
+    }
+
+    async function sendMagicLink() {
+      const email = document.getElementById("loginEmail").value.trim();
+      if (!email) return toast("Bitte E-Mail-Adresse eingeben.", "error");
+      const { error } = await sb.auth.signInWithOtp({ email });
+      if (error) return toast(error.message, "error");
+      toast("Magic-Link wurde gesendet.", "success");
+    }
+
+    async function logout() {
+      await sb.auth.signOut(); state.user = null; state.team = null;
+      document.getElementById("btnLogout").classList.add("hidden"); navigate("login");
+    }
+
+    async function initSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) { document.getElementById("btnLogout").classList.add("hidden"); return navigate("login"); }
+      state.user = session.user; document.getElementById("btnLogout").classList.remove("hidden");
+      navigate("app"); await loadTeamAndData();
+    }
+
+    async function createTeam() {
+      const name = document.getElementById("newTeamName").value.trim();
+      const opening_balance = parseFloat(document.getElementById("newTeamStartBalance").value || "0");
+      if (!name) return toast("Bitte Teamnamen angeben.", "error");
+      const { data: team, error } = await sb.from("teams").insert([{ name, opening_balance }]).select().single();
+      if (error) return toast(error.message, "error");
+      await sb.from("team_members").insert([{ team_id: team.id, user_id: state.user.id, display_name: state.user.email.split("@")[0], role: "treasurer" }]);
+      toast("Team angelegt!", "success"); await loadTeamAndData();
+    }
+
+    async function loadTeamAndData() {
+      const { data: mem } = await sb.from("team_members").select("*, teams(*)").eq("user_id", state.user.id).limit(1).maybeSingle();
+      if (!mem || !mem.teams) { document.getElementById("team-setup").classList.remove("hidden"); document.getElementById("app-content").classList.add("hidden"); return; }
+      document.getElementById("team-setup").classList.add("hidden"); document.getElementById("app-content").classList.remove("hidden");
+      state.team = mem.teams; state.role = mem.role || "member";
+      document.getElementById("headerTeamName").textContent = state.team.name;
+      document.getElementById("setTeamName").value = state.team.name || "";
+      document.getElementById("setStartBalance").value = state.team.opening_balance || 0;
+      if (state.team.logo_url) document.getElementById("headerLogo").innerHTML = `<img src="${state.team.logo_url}" alt="Logo" />`;
+      applyRBAC();
+
+      const tid = state.team.id;
+      const [mRes, rRes, fRes, tRes, eRes, pRes, oRes, vRes] = await Promise.all([
+        sb.from("team_members").select("*").eq("team_id", tid), sb.from("penalty_rules").select("*").eq("team_id", tid),
+        sb.from("fines_and_items").select("*").eq("team_id", tid).order("created_at", { ascending: false }),
+        sb.from("cash_expenses").select("*").eq("team_id", tid).order("created_at", { ascending: false }),
+        sb.from("events").select("*").eq("team_id", tid).order("event_date", { ascending: true }),
+        sb.from("polls").select("*").eq("team_id", tid).order("created_at", { ascending: false }),
+        sb.from("poll_options").select("*"), sb.from("poll_votes").select("*")
+      ]);
+      state.members = mRes.data || []; state.rules = rRes.data || []; state.fines = fRes.data || [];
+      state.transactions = tRes.data || []; state.events = eRes.data || []; state.polls = pRes.data || [];
+      state.pollOptions = oRes.data || []; state.pollVotes = vRes.data || [];
+      renderAll();
+    }
+
+    const memberName = (id) => (state.members.find(x => x.id === id || x.user_id === id)?.display_name) || "Mitglied";
+
+    function renderAll() {
+      const paidFines = state.fines.filter(f => f.is_paid && f.item_type !== "crate").reduce((s, f) => s + Number(f.amount || 0), 0);
+      const openFines = state.fines.filter(f => !f.is_paid && f.item_type !== "crate");
+      const openSum = openFines.reduce((s, f) => s + Number(f.amount || 0), 0);
+      const txSum = state.transactions.reduce((s, t) => s + (t.tx_type === "income" ? Number(t.amount || 0) : -Number(t.amount || 0)), 0);
+      const balance = Number(state.team.opening_balance || 0) + paidFines + txSum;
+
+      document.getElementById("kpiBalance").textContent = eur(balance);
+      document.getElementById("kpiBalance").className = "kpi-val " + (balance >= 0 ? "kpi-pos" : "kpi-neg");
+      document.getElementById("kpiStartBalance").textContent = "Startguthaben: " + eur(state.team.opening_balance || 0);
+      document.getElementById("kpiOpenFines").textContent = eur(openSum);
+      document.getElementById("kpiOpenCount").textContent = `${openFines.length} offene Posten`;
+      document.getElementById("kpiMembers").textContent = state.members.length;
+
+      document.getElementById("fineMember").innerHTML = state.members.map(m => `<option value="${m.id}">${m.display_name || "Mitglied"}</option>`).join("");
+      document.getElementById("fineRule").innerHTML = `<option value="">– Freie Eingabe –</option>` + state.rules.map(r => `<option value="${r.id}">${r.title} (${eur(r.amount)})</option>`).join("");
+
+      document.getElementById("finesTableBody").innerHTML = state.fines.length ? state.fines.map(f => `
+        <tr><td>${memberName(f.member_id)}</td><td>${f.description || "–"}</td><td>${f.item_type === "crate" ? `${f.amount} Kiste(n)` : eur(f.amount)}</td>
+        <td><span class="badge ${f.is_paid ? "badge-green" : "badge-warn"}">${f.is_paid ? "Erledigt" : "Offen"}</span></td>
+        ${isAdmin() ? `<td><button class="btn btn-sm btn-secondary" onclick="toggleFinePaid('${f.id}', ${!f.is_paid})">${f.is_paid ? "Auf offen" : "Bezahlen"}</button></td>` : ""}</tr>`).join("") : `<tr><td colspan="5" class="muted">Keine Einträge.</td></tr>`;
+
+      document.getElementById("txTableBody").innerHTML = state.transactions.length ? state.transactions.map(t => `
+        <tr><td>${fmtDate(t.expense_date || t.created_at)}</td><td>${t.description || "–"}</td>
+        <td style="font-weight:700;color:${t.tx_type === "income" ? "var(--primary)" : "var(--danger)"};">${t.tx_type === "income" ? "+" : "-"}${eur(t.amount)}</td>
+        <td>${t.receipt_path ? `<button class="btn btn-sm btn-secondary" onclick="openReceipt('${t.receipt_path}')">Beleg</button>` : "–"}</td>
+        ${isAdmin() ? `<td><button class="btn btn-sm btn-danger" onclick="deleteTransaction('${t.id}')">Löschen</button></td>` : ""}</tr>`).join("") : `<tr><td colspan="5" class="muted">Keine Buchungen.</td></tr>`;
+
+      const now = new Date(); const in6m = new Date(); in6m.setMonth(in6m.getMonth() + 6);
+      const upcoming = state.events.filter(e => new Date(e.event_date) >= now && new Date(e.event_date) <= in6m);
+      const past = state.events.filter(e => new Date(e.event_date) < now).reverse();
+      const renderEv = (e) => `<div class="flex-between" style="padding:10px 0;border-bottom:1px solid var(--border);"><div><strong>${e.title}</strong><br/><span class="muted">${fmtDateTime(e.event_date)}${e.location ? " · " + e.location : ""}</span></div>${isAdmin() ? `<button class="btn btn-sm btn-secondary" onclick="deleteEventWithUndo('${e.id}')">Entfernen</button>` : ""}</div>`;
+      document.getElementById("upcomingEventsList").innerHTML = upcoming.length ? upcoming.map(renderEv).join("") : `<p class="muted">Keine Termine in den nächsten 6 Monaten.</p>`;
+      document.getElementById("pastEventsList").innerHTML = past.length ? past.map(renderEv).join("") : `<p class="muted">Keine vergangenen Termine.</p>`;
+      document.getElementById("overviewEvents").innerHTML = upcoming.slice(0, 3).map(e => `<div style="margin-bottom:6px;"><strong>${e.title}</strong><br/><span class="muted">${fmtDateTime(e.event_date)}</span></div>`).join("") || "Keine bevorstehenden Termine.";
+
+      document.getElementById("pollsList").innerHTML = state.polls.map(p => {
+        const opts = state.pollOptions.filter(o => o.poll_id === p.id); const pVotes = state.pollVotes.filter(v => v.poll_id === p.id);
+        return `<div class="card"><h3 style="margin-top:0;">${p.question}</h3>` + opts.map(o => {
+          const voters = pVotes.filter(v => v.poll_option_id === o.id);
+          const myVote = voters.some(v => v.user_id === state.user.id);
+          const names = voters.map(v => memberName(v.user_id)).join(", ");
+          return `<div style="border:1px solid ${myVote ? "var(--primary)" : "var(--border)"};background:${myVote ? "var(--primary-soft)" : "#fff"};border-radius:10px;padding:10px 12px;margin-bottom:8px;"><div class="flex-between"><strong>${o.label}</strong><div style="display:flex;align-items:center;gap:8px;"><span class="badge badge-gray">${voters.length} Stimme(n)</span><button class="btn btn-sm ${myVote ? "" : "btn-secondary"}" onclick="castVote('${p.id}', '${o.id}')">${myVote ? "Gewählt" : "Abstimmen"}</button></div></div><div class="muted mt-2">${names ? "Abgestimmt haben: " + names : "Noch keine Stimmen."}</div></div>`;
+        }).join("") + `</div>`;
+      }).join("") || `<div class="card muted">Keine Abstimmungen.</div>`;
+      document.getElementById("overviewPolls").innerHTML = state.polls.slice(0, 2).map(p => `<div style="margin-bottom:6px;"><strong>${p.question}</strong></div>`).join("") || "Aktuell keine Abstimmungen.";
+
+      document.getElementById("rulesList").innerHTML = state.rules.map(r => `<div class="flex-between" style="padding:6px 0;border-bottom:1px solid var(--border);"><span>${r.title}</span><strong>${eur(r.amount)}</strong></div>`).join("") || `<span class="muted">Keine Regeln.</span>`;
+      document.getElementById("membersTableBody").innerHTML = state.members.map(m => `<tr><td>${m.display_name || "Mitglied"}</td><td><span class="badge badge-gray">${m.role}</span></td></tr>`).join("");
+    }
+
+    function applyPenaltyRule() { const r = state.rules.find(x => x.id === document.getElementById("fineRule").value); if (r) { document.getElementById("fineDesc").value = r.title; document.getElementById("fineAmount").value = r.amount; } }
+    async function addFine() { if (!isAdmin()) return toast("Keine Berechtigung.", "error"); const { error } = await sb.from("fines_and_items").insert([{ team_id: state.team.id, member_id: document.getElementById("fineMember").value, description: document.getElementById("fineDesc").value.trim(), amount: parseFloat(document.getElementById("fineAmount").value || "0"), item_type: document.getElementById("fineType").value, is_paid: false }]); if (error) return toast(error.message, "error"); toast("Gespeichert.", "success"); await loadTeamAndData(); }
+    async function toggleFinePaid(id, is_paid) { if (!isAdmin()) return toast("Keine Berechtigung.", "error"); const { error } = await sb.from("fines_and_items").update({ is_paid }).eq("id", id); if (error) return toast(error.message, "error"); toast("Status aktualisiert.", "success"); await loadTeamAndData(); }
+
+    async function addTransaction() {
+      if (!isAdmin()) return toast("Keine Berechtigung.", "error");
+      const file = document.getElementById("txReceipt").files[0]; let receipt_path = null;
+      if (file) { const path = `${state.team.id}/${Date.now()}_${file.name}`; const { error: upErr } = await sb.storage.from("receipts").upload(path, file); if (upErr) return toast("Upload fehlgeschlagen: " + upErr.message, "error"); receipt_path = path; }
+      const { error } = await sb.from("cash_expenses").insert([{ team_id: state.team.id, tx_type: document.getElementById("txType").value, amount: parseFloat(document.getElementById("txAmount").value || "0"), description: document.getElementById("txDesc").value.trim(), expense_date: document.getElementById("txDate").value || new Date().toISOString().slice(0, 10), receipt_path }]);
+      if (error) return toast(error.message, "error"); document.getElementById("txReceipt").value = ""; toast("Buchung gespeichert.", "success"); await loadTeamAndData();
+    }
+
+    async function openReceipt(path) { const { data, error } = await sb.storage.from("receipts").createSignedUrl(path, 300); if (error) return toast("Beleg nicht abrufbar.", "error"); window.open(data.signedUrl, "_blank", "noopener"); }
+    async function deleteTransaction(id) { if (!isAdmin()) return toast("Keine Berechtigung.", "error"); const { error } = await sb.from("cash_expenses").delete().eq("id", id); if (error) return toast(error.message, "error"); toast("Buchung gelöscht.", "success"); await loadTeamAndData(); }
+    async function addEvent() { if (!isAdmin()) return toast("Keine Berechtigung.", "error"); const title = document.getElementById("evTitle").value.trim(); const event_date = document.getElementById("evDate").value; const location = document.getElementById("evLocation").value.trim(); if (!title || !event_date) return toast("Titel und Datum fehlen.", "error"); const { error } = await sb.from("events").insert([{ team_id: state.team.id, title, event_date, location }]); if (error) return toast(error.message, "error"); toast("Termin gespeichert.", "success"); await loadTeamAndData(); }
+
+    async function deleteEventWithUndo(id) {
+      if (!isAdmin()) return toast("Keine Berechtigung.", "error");
+      const backup = state.events.find(e => e.id === id); const { error } = await sb.from("events").delete().eq("id", id);
+      if (error) return toast(error.message, "error"); await loadTeamAndData();
+      toast("Termin entfernt.", "default", async () => { if (!backup) return; const { id: _, ...rest } = backup; await sb.from("events").insert([rest]); await loadTeamAndData(); });
+    }
+
+    async function createPoll() {
+      if (!isAdmin()) return toast("Keine Berechtigung.", "error");
+      const question = document.getElementById("pollQuestion").value.trim(); const lines = document.getElementById("pollOptions").value.split("\n").map(s => s.trim()).filter(Boolean);
+      if (!question || lines.length < 2) return toast("Frage und mind. 2 Optionen nötig.", "error");
+      const { data: poll, error } = await sb.from("polls").insert([{ team_id: state.team.id, question }]).select().single();
+      if (error) return toast(error.message, "error");
+      await sb.from("poll_options").insert(lines.map(label => ({ poll_id: poll.id, label })));
+      document.getElementById("pollQuestion").value = ""; document.getElementById("pollOptions").value = ""; toast("Abstimmung gestartet.", "success"); await loadTeamAndData();
+    }
+
+    async function castVote(poll_id, poll_option_id) {
+      await sb.from("poll_votes").delete().eq("poll_id", poll_id).eq("user_id", state.user.id);
+      const { error } = await sb.from("poll_votes").insert([{ poll_id, poll_option_id, user_id: state.user.id }]);
+      if (error) return toast(error.message, "error"); toast("Stimme gespeichert.", "success"); await loadTeamAndData();
+    }
+
+    async function saveTeamSettings() {
+      if (!isAdmin()) return toast("Keine Berechtigung.", "error");
+      const name = document.getElementById("setTeamName").value.trim(); const opening_balance = parseFloat(document.getElementById("setStartBalance").value || "0");
+      let logo_url = state.team.logo_url; const file = document.getElementById("setLogoFile").files[0];
+      if (file) { const path = `${state.team.id}/logo_${Date.now()}_${file.name}`; const { error: upErr } = await sb.storage.from("receipts").upload(path, file); if (!upErr) logo_url = sb.storage.from("receipts").getPublicUrl(path).data.publicUrl; }
+      const { error } = await sb.from("teams").update({ name, opening_balance, logo_url }).eq("id", state.team.id);
+      if (error) return toast(error.message, "error"); toast("Einstellungen gespeichert.", "success"); await loadTeamAndData();
+    }
+
+    async function addPenaltyRule() {
+      if (!isAdmin()) return toast("Keine Berechtigung.", "error");
+      const title = document.getElementById("ruleTitle").value.trim(); const amount = parseFloat(document.getElementById("ruleAmount").value || "0");
+      if (!title) return toast("Regelname fehlt.", "error");
+      const { error } = await sb.from("penalty_rules").insert([{ team_id: state.team.id, title, amount }]);
+      if (error) return toast(error.message, "error"); document.getElementById("ruleTitle").value = ""; document.getElementById("ruleAmount").value = ""; toast("Regel hinzugefügt.", "success"); await loadTeamAndData();
+    }
+
+    function requestAccountDeletion() { window.location.href = `mailto:kontakt@berwald-digitalwerk.de?subject=${encodeURIComponent("Kontolöschung Teamkasse")}&body=${encodeURIComponent("Bitte löscht mein Konto: " + (state.user?.email || ""))}`; }
+
+    function submitCancellation() {
+      const name = document.getElementById("cancelName").value.trim(); const email = document.getElementById("cancelEmail").value.trim();
+      if (!name || !email) return toast("Bitte Name/Team und E-Mail ausfüllen.", "error");
+      const type = document.querySelector("#cancelTypeGroup .selected")?.textContent || "Ordentliche Kündigung";
+      const when = document.querySelector("#cancelWhenGroup .selected")?.textContent || "Zum nächstmöglichen Zeitpunkt";
+      const box = document.getElementById("cancelResult");
+      box.textContent = `Eingangsbestätigung (${new Date().toLocaleString("de-DE")}): ${type} (${when}) für ${email} vorgemerkt.`; box.classList.remove("hidden");
+    }
+
+    function submitRevocation() {
+      const name = document.getElementById("revokeName").value.trim(); const email = document.getElementById("revokeEmail").value.trim(); const date = document.getElementById("revokeDate").value;
+      if (!name || !email || !date) return toast("Bitte alle Pflichtfelder ausfüllen.", "error");
+      const box = document.getElementById("revokeResult");
+      box.textContent = `Widerruf vorgemerkt (${new Date().toLocaleString("de-DE")}): ${name} (${email}), Bestelldatum ${fmtDate(date)}.`; box.classList.remove("hidden");
+    }
+
+    initSession();
+  </script>
+</body>
+</html>
