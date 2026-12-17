@@ -1,2821 +1,799 @@
-<!doctype html>
-<html lang="de" data-theme="light">
+<!DOCTYPE html>
+<html lang="de">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Teamkasse – Einfache Organisation für Vereine, Stammtische und Co.</title>
+  <title>Teamkasse – Berwald Digitalwerk</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root[data-theme="light"] {
-      --bg: #e2e8f0;
-      --panel: #ffffff;
-      --panel-2: #f1f5f9;
-      --row-bg: #f8fafc;
-      --header-bg: rgba(255, 255, 255, 0.97);
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #16a34a;
-      --accent-text: #ffffff;
-      --accent-2: #0284c7;
-      --accent-2-text: #ffffff;
-      --border: rgba(15, 23, 42, 0.18);
-      --border-strong: rgba(15, 23, 42, 0.28);
-      --border-hover: rgba(15, 23, 42, 0.45);
-      --open-bg: #fef3c7;
-      --open-text: #92400e;
-      --settled-bg: #dcfce7;
-      --settled-text: #166534;
-      --item-bg: #e0f2fe;
-      --item-text: #075985;
-      --receipt-bg: #e0f2fe;
-      --receipt-border: #38bdf8;
-      --receipt-text: #0369a1;
+    :root {
+      --bg: #f6f8f7;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #15803d;
+      --primary-hover: #166534;
+      --primary-soft: #dcfce7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
       --radius: 14px;
-      --shadow: 0 8px 22px rgba(15, 23, 42, 0.09);
-    }
-
-    :root[data-theme="dark"] {
-      --bg: #090d16;
-      --panel: #1e293b;
-      --panel-2: #0f172a;
-      --row-bg: #162032;
-      --header-bg: rgba(15, 23, 42, 0.96);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #22c55e;
-      --accent-text: #052e16;
-      --accent-2: #38bdf8;
-      --accent-2-text: #082f49;
-      --border: rgba(148, 163, 184, 0.24);
-      --border-strong: rgba(148, 163, 184, 0.36);
-      --border-hover: rgba(248, 250, 252, 0.5);
-      --open-bg: rgba(245, 158, 11, 0.2);
-      --open-text: #fcd34d;
-      --settled-bg: rgba(34, 197, 94, 0.2);
-      --settled-text: #86efac;
-      --item-bg: rgba(56, 189, 248, 0.2);
-      --item-text: #7dd3fc;
-      --receipt-bg: rgba(56, 189, 248, 0.14);
-      --receipt-border: rgba(125, 211, 252, 0.45);
-      --receipt-text: #7dd3fc;
-      --radius: 14px;
-      --shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
     }
 
     * { box-sizing: border-box; }
-
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
-
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding-bottom: 84px;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      line-height: 1.5;
     }
 
-    header {
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .container-narrow { max-width: 780px; margin: 0 auto; padding: 20px 16px; }
+
+    /* Header */
+    header.topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--header-bg);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border-strong);
-      padding: 10px 14px;
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
     }
-
-    .header-inner {
+    .topbar-inner {
       max-width: 1120px;
       margin: 0 auto;
+      padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-
-    .header-left {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
+      gap: 12px;
+      cursor: pointer;
     }
-
-    .team-logo-box {
+    .brand-logo {
       width: 40px;
       height: 40px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--panel-2);
+      border-radius: 11px;
+      background: linear-gradient(135deg, #16a34a, #14532d);
       display: flex;
       align-items: center;
       justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
       overflow: hidden;
       flex-shrink: 0;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
     }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-title { font-weight: 800; font-size: 17px; line-height: 1.1; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
 
-    .team-logo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .brand {
-      min-width: 0;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.12rem;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand p {
-      margin: 1px 0 0;
-      font-size: 0.78rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .quick-bar {
-      max-width: 1120px;
-      margin: 8px auto 0;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .role-pill {
-      font-size: 0.76rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--panel-2);
-      border: 1px solid var(--border-strong);
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .drawer-panel {
-      max-width: 1120px;
-      margin: 8px auto 0;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--panel-2);
-      border: 1px solid var(--border-strong);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    select, input, button, textarea {
-      font: inherit;
-      color: var(--text);
-      background: var(--panel-2);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 8px 10px;
-      max-width: 100%;
-    }
-
-    select:focus, input:focus, textarea:focus {
-      outline: 2px solid var(--accent-2);
-      outline-offset: 1px;
-    }
-
-    button, a.action-link {
-      cursor: pointer;
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 8px 11px;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    button:hover, a.action-link:hover {
-      border-color: var(--border-hover);
-    }
-
-    button:active, a.action-link:active {
-      transform: scale(0.98);
-    }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    button.primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: transparent;
-      font-weight: 600;
-    }
-
-    button.secondary-accent, a.action-link.secondary-accent {
-      background: var(--accent-2);
-      color: var(--accent-2-text);
-      border-color: transparent;
-      font-weight: 600;
-    }
-
-    button.small {
-      padding: 5px 9px;
-      font-size: 0.82rem;
-      border-radius: 8px;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 30;
-      background: var(--header-bg);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border-strong);
-      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.12);
-    }
-
-    .bottom-nav-inner {
-      max-width: 780px;
-      margin: 0 auto;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 4px 6px;
-      gap: 2px;
-    }
-
-    .nav-item-btn {
-      background: transparent;
-      border: none;
-      border-radius: 10px;
-      padding: 6px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      font-size: 0.72rem;
-      font-weight: 500;
-      color: var(--muted);
-      min-width: 0;
-    }
-
-    .nav-item-btn .nav-ico {
-      font-size: 1.05rem;
-      line-height: 1;
-    }
-
-    .nav-item-btn.active {
-      background: var(--panel-2);
-      color: var(--accent-2);
-      font-weight: 700;
-    }
-
-    main {
-      max-width: 1120px;
-      margin: 14px auto 24px;
-      padding: 0 12px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 16px;
-    }
-
+    /* Cards & Layout */
     .card {
-      background: var(--panel);
-      border: 1px solid var(--border-strong);
-      border-top: 3px solid var(--accent-2);
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 20px;
       box-shadow: var(--shadow);
-      min-width: 0;
+      margin-bottom: 16px;
     }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
 
-    .card.danger-zone {
-      border-top-color: #ef4444;
-    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 4px; }
+    .kpi-pos { color: var(--primary); }
+    .kpi-neg { color: var(--danger); }
 
-    .card h2, .card h3 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .card h3 {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .stat-value {
-      font-size: 1.55rem;
-      font-weight: 700;
-      margin: 4px 0;
-      word-break: break-word;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
-
-    .progress-track {
-      height: 12px;
-      background: var(--panel-2);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 10px 0 6px;
-      border: 1px solid var(--border-strong);
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      width: 0%;
-      transition: width 0.3s ease;
-    }
-
-    .quick-rules {
+    /* Nav Tabs */
+    .tabs {
       display: flex;
+      gap: 6px;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+      margin: 12px 0 18px;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
     }
 
-    .rule-chip {
-      background: var(--panel-2);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 0.84rem;
-      font-weight: 500;
+    /* Buttons & Inputs */
+    .btn {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      transition: background .15s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { background: #f3f4f6; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: #991b1b; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+
+    label { display: block; font-size: 13px; font-weight: 600; margin: 10px 0 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    /* Choice Chips (Kündigen / Widerrufen) */
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .chip {
+      flex: 1 1 200px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
       text-align: left;
     }
-
-    .undo-banner {
-      margin-top: 10px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--accent-2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.86rem;
+    .chip.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-hover);
+      font-weight: 700;
     }
 
-    .list-item {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      border-radius: 10px;
-      background: var(--row-bg);
-      border: 1px solid var(--border);
-      min-width: 0;
-    }
-
-    .list-item > div:first-child {
-      min-width: 0;
-      flex: 1 1 180px;
-    }
-
-    .list-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .past-event {
-      opacity: 0.58;
-      border-style: dashed;
-    }
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 12px;
       font-weight: 600;
     }
+    .badge-green { background: var(--primary-soft); color: var(--primary-hover); }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-gray { background: #f3f4f6; color: #374151; }
 
-    .badge.open {
-      background: var(--open-bg);
-      color: var(--open-text);
-    }
-
-    .badge.settled {
-      background: var(--settled-bg);
-      color: var(--settled-text);
-    }
-
-    .badge.item {
-      background: var(--item-bg);
-      color: var(--item-text);
-    }
-
-    .badge.past {
-      background: var(--panel-2);
-      color: var(--muted);
+    /* FAQ Accordion */
+    details.faq-item {
       border: 1px solid var(--border);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-    }
-
-    .form-field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .form-field label {
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
-    .filter-toolbar {
-      background: var(--panel-2);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .summary-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
       border-radius: 10px;
-      background: var(--panel);
-      border: 1px solid var(--border-strong);
-      font-size: 0.86rem;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      background: #fff;
     }
-
-    .subscribe-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
+    details.faq-item summary {
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
     }
+    details.faq-item p { margin: 8px 0 0; font-size: 14px; color: #374151; }
 
-    .subscribe-row {
+    /* Toast / Undo Banner */
+    #toast-area {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       gap: 8px;
-      align-items: center;
-      margin-top: 8px;
+      max-width: 360px;
     }
-
-    .subscribe-row input {
-      flex: 1 1 180px;
-      min-width: 0;
-      font-size: 0.84rem;
-    }
-
-    .month-cal-box {
-      background: var(--panel-2);
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .month-cal-header {
+    .toast {
+      background: #111827;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+      gap: 12px;
     }
+    .toast.error { background: var(--danger); }
+    .toast.success { background: var(--primary-hover); }
 
-    .cal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      text-align: center;
-      font-size: 0.74rem;
-      font-weight: 600;
+    /* Footer */
+    footer.site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      margin-top: 40px;
+      padding: 20px 16px;
+      font-size: 13px;
       color: var(--muted);
-      margin-bottom: 4px;
     }
-
-    .cal-days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-    }
-
-    .cal-day-btn {
-      padding: 6px 2px;
-      min-height: 40px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      background: var(--panel);
-      border: 1px solid var(--border);
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
       display: flex;
-      flex-direction: column;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    .footer-links a { color: var(--muted); font-weight: 500; }
+    .footer-links a.highlight { color: var(--warn); font-weight: 600; }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-4 { margin-top: 16px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .berwald-badge {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .berwald-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: #0f172a;
+      color: #fff;
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 2px;
-    }
-
-    .cal-day-btn.muted-day {
-      opacity: 0.35;
-    }
-
-    .cal-day-btn.has-events {
-      border-color: var(--accent-2);
-      font-weight: 700;
-    }
-
-    .cal-day-btn.selected-day {
-      background: var(--accent-2);
-      color: var(--accent-2-text);
-      border-color: transparent;
-    }
-
-    .cal-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--accent);
-    }
-
-    .cal-day-btn.selected-day .cal-dot {
-      background: var(--accent-2-text);
-    }
-
-    .selected-day-events {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    a.receipt-link {
-      color: var(--receipt-text);
-      text-decoration: none;
-      font-size: 0.8rem;
-      border: 1px solid var(--receipt-border);
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: var(--receipt-bg);
-      font-weight: 600;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 76px;
-      right: 14px;
-      left: 14px;
-      max-width: 460px;
-      margin: 0 auto;
-      z-index: 50;
-      background: #14532d;
-      color: #dcfce7;
-      border: 1px solid #22c55e;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.88rem;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      font-weight: 800;
+      font-size: 11px;
       text-align: center;
-    }
-
-    .toast.error {
-      background: #450a0a;
-      color: #fee2e2;
-      border-color: #ef4444;
+      line-height: 1.1;
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="header-left">
-        <div id="headerTeamLogo" class="team-logo-box" title="Team- / Vereinslogo">TK</div>
-        <div class="brand">
-          <h1>Teamkasse</h1>
-          <p id="teamSubtitle">Einfache Organisation für Vereine, Stammtische und Co.</p>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="navigate('app')">
+        <div class="brand-logo" id="headerLogo">TK</div>
+        <div>
+          <div class="brand-title" id="headerTeamName">Teamkasse</div>
+          <div class="brand-sub">Mannschafts- & Vereinskasse digital im Griff</div>
         </div>
       </div>
-
-      <div class="header-actions">
-        <button id="menuToggleBtn" class="small" type="button" aria-expanded="false" title="Menü & Rolle öffnen">☰ Menü</button>
-      </div>
-    </div>
-
-    <div class="quick-bar">
-      <span id="activeRoleBadge" class="role-pill">Rolle wird geladen…</span>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <button id="themeToggleBtn" class="small" type="button" title="Design wechseln">🌙 Dunkel</button>
-        <button id="refreshBtn" class="small" type="button" title="Daten neu laden">↻</button>
-      </div>
-    </div>
-
-    <div id="headerDrawer" class="drawer-panel hidden">
-      <div class="form-field" style="flex:1; min-width:210px;">
-        <label for="activeMemberSelect">Aktives Mitglied / Rolle</label>
-        <select id="activeMemberSelect"></select>
-      </div>
-      <div class="muted" style="max-width:340px;">
-        Hinweis: Rollenwechsel wählt hier die aktive Person in der App. Echte Datenbank-Sperren greifen erst mit Supabase-Login/RLS.
+      <div id="headerActions" class="flex-between">
+        <span id="userRoleBadge" class="badge badge-gray hidden"></span>
+        <button id="btnBackToApp" class="btn btn-secondary btn-sm hidden" onclick="navigate('app')">← Zur App</button>
+        <button id="btnLogout" class="btn btn-secondary btn-sm hidden" onclick="logout()">Abmelden</button>
       </div>
     </div>
   </header>
 
-  <main>
-    <!-- START / DASHBOARD -->
-    <section id="tab-dashboard" class="tab-panel">
-      <div class="grid-3">
-        <div class="card">
-          <div class="muted">Kassenstand gesamt</div>
-          <div id="dashTotalBalance" class="stat-value">0,00 €</div>
-          <div id="dashSplitBalance" class="muted">Bar: 0,00 € · Digital/PayPal: 0,00 €</div>
-        </div>
-        <div class="card">
-          <div class="muted">Offene Strafen &amp; Kisten</div>
-          <div id="dashOpenSummary" class="stat-value">0,00 €</div>
-          <div id="dashOpenItemsCount" class="muted">0 offene Sachleistungen / Kisten</div>
-        </div>
-        <div class="card">
-          <div class="muted">Nächster Termin</div>
-          <div id="dashNextEventTitle" class="stat-value" style="font-size:1.15rem;">–</div>
-          <div id="dashNextEventMeta" class="muted">Keine kommenden Termine</div>
-        </div>
+  <!-- VIEW: LOGIN / AUTH -->
+  <main id="view-login" class="container-narrow">
+    <div class="card" style="max-width:460px; margin:28px auto;">
+      <div style="text-align:center; margin-bottom:18px;">
+        <div class="brand-logo" style="width:56px;height:56px;font-size:22px;margin:0 auto 10px;">TK</div>
+        <h1 style="margin:0; font-size:24px;">Willkommen bei Teamkasse</h1>
+        <p class="muted" style="margin:6px 0 0;">Strafen, Kisten, Kassen-Umsätze, Termine & Abstimmungen zentral verwalten.</p>
       </div>
 
-      <div class="card" style="margin-top:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;">
-          <h2 style="margin:0; flex:1; border-bottom:none; padding-bottom:0;">Sparziel Ausflug / Saison</h2>
-          <span id="dashGoalLabel" class="muted">0,00 € / 0,00 €</span>
-        </div>
-        <div class="progress-track">
-          <div id="dashGoalBar" class="progress-fill"></div>
-        </div>
-        <div id="dashGoalPercent" class="muted">0 % erreicht</div>
+      <label for="loginEmail">E-Mail-Adresse</label>
+      <input type="email" id="loginEmail" placeholder="name@verein.de" />
+
+      <label for="loginPassword">Passwort</label>
+      <input type="password" id="loginPassword" placeholder="••••••••" />
+
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button class="btn" style="flex:1;" onclick="loginWithPassword()">Anmelden</button>
+        <button class="btn btn-secondary" onclick="signUpWithPassword()">Registrieren</button>
       </div>
 
-      <div class="grid-2" style="margin-top:14px;">
-        <div class="card">
-          <h2>1-Tap Katalog &amp; Starter-Regeln</h2>
-          <p class="muted" style="margin-top:0;">Mitglied wählen und auf eine Regel tippen:</p>
-          <div class="form-field" style="margin-bottom:10px;">
-            <label for="quickMemberSelect">Betroffenes Mitglied</label>
-            <select id="quickMemberSelect"></select>
-          </div>
-          <div id="quickRulesList" class="quick-rules"></div>
-          <div id="undoQuickBookingBox" class="undo-banner hidden">
-            <span id="undoQuickBookingText">1-Tap-Buchung erfasst.</span>
-            <button id="undoQuickBookingBtn" class="small secondary-accent" type="button">Rückgängig</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
-            <h2 style="margin:0; border-bottom:none; padding-bottom:0;">Letzte Buchungen</h2>
-            <button id="toggleAllRecentBtn" class="small" type="button">Alle anzeigen</button>
-          </div>
-          <div id="dashRecentEntries"></div>
-        </div>
+      <div style="text-align:center; margin-top:14px;">
+        <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="sendMagicLink()">Per Magic-Link anmelden</button>
       </div>
-    </section>
-
-    <!-- STRAFEN & KISTEN -->
-    <section id="tab-fines" class="tab-panel hidden">
-      <div class="card" style="margin-bottom:14px;">
-        <h2>Strafe oder Sachleistung (z. B. Kiste Bier) eintragen</h2>
-        <form id="fineForm" class="form-grid">
-          <div class="form-field">
-            <label for="fineMember">Mitglied</label>
-            <select id="fineMember" required></select>
-          </div>
-          <div class="form-field">
-            <label for="fineKind">Art</label>
-            <select id="fineKind">
-              <option value="money">Geldstrafe (€)</option>
-              <option value="item">Sachleistung / Kiste</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="fineTitle">Grund / Bezeichnung</label>
-            <input id="fineTitle" type="text" placeholder="z. B. Zu spät oder 1 Kiste Bier" required />
-          </div>
-          <div class="form-field" id="amountField">
-            <label for="fineAmount">Betrag (€)</label>
-            <input id="fineAmount" type="number" step="0.50" min="0" value="5.00" />
-          </div>
-          <div class="form-field hidden" id="itemField">
-            <label for="fineItemLabel">Sachleistung / Kiste</label>
-            <input id="fineItemLabel" type="text" placeholder="z. B. 1 Kiste Pils" />
-          </div>
-          <div class="form-field" id="paymentMethodField">
-            <label for="finePaymentMethod">Zahlungsart</label>
-            <select id="finePaymentMethod">
-              <option value="cash">Bar</option>
-              <option value="digital">Digital / PayPal</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="fineEvent">Termin (optional)</label>
-            <select id="fineEvent"></select>
-          </div>
-          <div class="form-field" style="justify-content:flex-end;">
-            <button type="submit" class="primary">+ Verbuchen</button>
-          </div>
-        </form>
-      </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h2>Offene Posten &amp; Kisten</h2>
-          <div id="openEntriesList"></div>
-        </div>
-        <div class="card">
-          <h2>Mitglieder-Übersicht</h2>
-          <div id="membersOverviewList"></div>
-        </div>
-      </div>
-
-      <div id="rulesManagerCard" class="card" style="margin-top:14px;">
-        <h2>Katalog &amp; Regeln verwalten (Kassenwart / Vertretung)</h2>
-        <p class="muted" style="margin-top:0;">Regeln hinzufügen, Beträge/Kisten anpassen oder Regeln ausblenden.</p>
-        <form id="ruleForm" class="form-grid" style="margin-bottom:14px;">
-          <div class="form-field">
-            <label for="ruleTitle">Regel-Titel</label>
-            <input id="ruleTitle" type="text" placeholder="z. B. Zu spät beim Training" required />
-          </div>
-          <div class="form-field">
-            <label for="ruleKind">Typ</label>
-            <select id="ruleKind">
-              <option value="money">Geldstrafe (€)</option>
-              <option value="item">Sachleistung / Kiste</option>
-            </select>
-          </div>
-          <div class="form-field" id="ruleAmountBox">
-            <label for="ruleAmount">Standard-Betrag (€)</label>
-            <input id="ruleAmount" type="number" step="0.50" min="0" value="3.00" />
-          </div>
-          <div class="form-field hidden" id="ruleItemBox">
-            <label for="ruleItemLabel">Standard-Sachleistung</label>
-            <input id="ruleItemLabel" type="text" placeholder="z. B. 1 Kiste Bier" />
-          </div>
-          <div class="form-field" style="justify-content:flex-end;">
-            <button type="submit" class="primary">+ Regel speichern</button>
-          </div>
-        </form>
-        <div id="rulesAdminList"></div>
-      </div>
-    </section>
-
-    <!-- KASSE & KALENDER -->
-    <section id="tab-calendar" class="tab-panel hidden">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Neuen Termin anlegen</h2>
-          <form id="eventForm" class="form-grid">
-            <div class="form-field">
-              <label for="eventTitle">Titel</label>
-              <input id="eventTitle" type="text" placeholder="z. B. Saisonabschluss / Ausflug" required />
-            </div>
-            <div class="form-field">
-              <label for="eventType">Typ</label>
-              <select id="eventType">
-                <option value="trip">Ausflug</option>
-                <option value="meeting">Versammlung</option>
-                <option value="match">Spiel / Training</option>
-                <option value="social">Stammtisch / Treffen</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="eventStartsAt">Datum &amp; Uhrzeit</label>
-              <input id="eventStartsAt" type="datetime-local" required />
-            </div>
-            <div class="form-field">
-              <label for="eventLocation">Ort</label>
-              <input id="eventLocation" type="text" placeholder="z. B. Vereinsheim" />
-            </div>
-            <div class="form-field" style="grid-column: 1 / -1;">
-              <label for="eventDescription">Notizen / Mitbringliste</label>
-              <input id="eventDescription" type="text" placeholder="z. B. Offene Kisten mitbringen" />
-            </div>
-            <div class="form-field" style="grid-column: 1 / -1;">
-              <button type="submit" class="primary">Termin speichern</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2>Kassen-Umsätze &amp; Beleg erfassen</h2>
-          <p id="storageQuotaInfo" class="muted" style="margin-top:0;">
-            Einnahmen und Ausgaben buchen; Belege (Foto, Screenshot oder PDF) werden im Bucket <code>receipts</code> gespeichert.
-          </p>
-          <form id="expenseForm" class="form-grid">
-            <div class="form-field">
-              <label for="txDirection">Umsatzart</label>
-              <select id="txDirection">
-                <option value="expense">Ausgabe (-)</option>
-                <option value="income">Einnahme (+)</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="expenseTitle">Verwendungszweck / Grund</label>
-              <input id="expenseTitle" type="text" placeholder="z. B. Getränke oder Spende" required />
-            </div>
-            <div class="form-field">
-              <label for="expenseAmount">Betrag (€)</label>
-              <input id="expenseAmount" type="number" step="0.50" min="0.50" value="25.00" required />
-            </div>
-            <div class="form-field">
-              <label for="expenseMethod">Kasse / Kanal</label>
-              <select id="expenseMethod">
-                <option value="cash">Bar-Kasse</option>
-                <option value="digital">Digital / PayPal</option>
-              </select>
-            </div>
-            <div class="form-field" style="grid-column: 1 / -1;">
-              <label for="expenseReceipt">Beleg / Foto / PDF (optional)</label>
-              <input id="expenseReceipt" type="file" accept="image/*,application/pdf" />
-            </div>
-            <div class="form-field" style="grid-column: 1 / -1;">
-              <button type="submit" class="primary">Kassen-Umsatz speichern</button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <div class="grid-2" style="margin-top:14px;">
-        <div class="card">
-          <h2>Kalender-Vorausschau, Termine &amp; Abo</h2>
-
-          <div class="month-cal-box">
-            <div class="month-cal-header">
-              <button id="prevMonthBtn" class="small" type="button">◀</button>
-              <strong id="calMonthTitle">Monat Jahr</strong>
-              <div style="display:flex; gap:6px;">
-                <button id="jumpPlus6MonthsBtn" class="small" type="button">+6 Mon.</button>
-                <button id="nextMonthBtn" class="small" type="button">▶</button>
-              </div>
-            </div>
-            <div class="cal-weekdays">
-              <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
-            </div>
-            <div id="calDaysGrid" class="cal-days-grid"></div>
-            <div id="selectedDayEventsBox" class="selected-day-events">
-              <div class="muted">Tippe auf einen Tag im Kalender, um Termine zu prüfen.</div>
-            </div>
-          </div>
-
-          <div class="subscribe-box">
-            <strong>Live-Kalender abonnieren</strong>
-            <div class="muted" style="margin-top:2px;">
-              Link kopieren und in Google Kalender (Per URL), Apple Kalender oder Outlook als Abo einfügen:
-            </div>
-            <div class="subscribe-row">
-              <input id="calendarFeedUrlInput" type="text" readonly value="" aria-label="Kalender-Feed-URL" />
-              <button id="copyCalendarUrlBtn" class="small secondary-accent" type="button">Link kopieren</button>
-              <a id="webcalSubscribeLink" class="action-link small" href="#">Im Kalender öffnen</a>
-            </div>
-          </div>
-
-          <h3 style="margin-bottom:8px;">Kommende Termine</h3>
-          <div id="upcomingEventsList"></div>
-
-          <h3 style="margin:14px 0 8px;">Vergangene Termine</h3>
-          <div id="pastEventsList"></div>
-        </div>
-
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border);">
-            <h2 style="margin:0; border-bottom:none; padding-bottom:0;">Kassen-Umsätze &amp; Belege</h2>
-            <button id="exportExpensesPdfBtn" class="small secondary-accent" type="button">📄 Umsätze als PDF</button>
-          </div>
-
-          <div class="filter-toolbar">
-            <div class="filter-row">
-              <div class="form-field" style="flex:1; min-width:150px;">
-                <label for="expensePeriodSelect">Zeitraum</label>
-                <select id="expensePeriodSelect">
-                  <option value="all">Alle Umsätze</option>
-                  <option value="this_month">Aktueller Monat</option>
-                  <option value="last_month">Letzter Monat</option>
-                  <option value="this_year">Aktuelles Jahr</option>
-                  <option value="last_year">Letztes Jahr</option>
-                  <option value="custom">Eigener Zeitraum (Von – Bis)</option>
-                </select>
-              </div>
-              <div id="customRangeBox" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
-                <div class="form-field">
-                  <label for="expenseFromDate">Von</label>
-                  <input id="expenseFromDate" type="date" />
-                </div>
-                <div class="form-field">
-                  <label for="expenseToDate">Bis</label>
-                  <input id="expenseToDate" type="date" />
-                </div>
-              </div>
-            </div>
-
-            <div class="summary-strip">
-              <div>
-                <span class="muted">Zeitraum:</span>
-                <strong id="expensePeriodLabel">Alle Umsätze</strong>
-              </div>
-              <div>
-                <span class="muted">Saldo (<span id="expenseFilteredCount">0</span>):</span>
-                <strong id="expenseFilteredTotal">0,00 €</strong>
-              </div>
-            </div>
-          </div>
-
-          <div id="expensesList"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABSTIMMUNGEN / VOTES -->
-    <section id="tab-polls" class="tab-panel hidden">
-      <div class="card">
-        <h2>Abstimmungen</h2>
-        <div id="pollsList"></div>
-      </div>
-    </section>
-
-    <!-- EINSTELLUNGEN -->
-    <section id="tab-settings" class="tab-panel hidden">
-      <div class="card danger-zone">
-        <h2>Einstellungen, Anfangsbestand, Logo &amp; Kontohinweise</h2>
-        <p class="muted" style="margin-top:0;">
-          <strong>Hinweis zum Kassenbestand:</strong> Der Kassenstand wird aus Anfangsbestand plus erledigten Geldstrafen und Kassen-Einnahmen abzüglich Kassen-Ausgaben berechnet. Es findet <strong>keine automatische Synchronisierung</strong> mit einem Bankkonto oder PayPal-Konto statt.
-        </p>
-
-        <div id="staffSettingsNotice" class="muted hidden" style="margin-bottom:12px;">
-          Du bist aktuell als <strong>Mitglied</strong> unterwegs. Anfangsbestand, Logo-Verwaltung und Kontolöschung stehen nur für <strong>Kassenwart / Vertretung</strong> zur Verfügung.
-        </div>
-
-        <div id="staffSettingsGrid" class="grid-2" style="margin-top:12px;">
-          <div style="background:var(--panel-2); border:1px solid var(--border-strong); border-radius:12px; padding:14px;">
-            <h3 style="margin:0 0 8px;">Anfangsbestand bei Start / bestehender Kasse</h3>
-            <p class="muted" style="margin:0 0 10px;">
-              Falls bereits Kassenbestand vorhanden ist, trage hier die Startwerte ein:
-            </p>
-            <form id="openingBalanceForm" class="form-grid">
-              <div class="form-field">
-                <label for="openingCashInput">Anfangsbestand Bar (€)</label>
-                <input id="openingCashInput" type="number" step="0.50" value="0.00" />
-              </div>
-              <div class="form-field">
-                <label for="openingDigitalInput">Anfangsbestand Digital / PayPal (€)</label>
-                <input id="openingDigitalInput" type="number" step="0.50" value="0.00" />
-              </div>
-              <div class="form-field" style="grid-column: 1 / -1;">
-                <button type="submit" class="primary small">Anfangsbestand speichern</button>
-              </div>
-            </form>
-          </div>
-
-          <div style="background:var(--panel-2); border:1px solid var(--border-strong); border-radius:12px; padding:14px;">
-            <h3 style="margin:0 0 8px;">Team- / Vereinslogo verwalten</h3>
-            <p id="logoStatusText" class="muted" style="margin:0 0 10px;">
-              Kein eigenes Logo hinterlegt.
-            </p>
-            <input id="teamLogoFileInput" type="file" accept="image/*" class="hidden" />
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button id="uploadOrReplaceLogoBtn" type="button" class="small secondary-accent">Logo hochladen / ersetzen</button>
-              <button id="deleteLogoBtn" type="button" class="small">Logo löschen</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="accountDeletionBox" style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">
-          <h3 style="margin:0 0 6px;">Kontolöschung (inklusive aller Daten)</h3>
-          <p class="muted" style="margin:0 0 10px;">
-            Beim Löschen des Team-/Kassenkontos werden <strong>alle zugehörigen Daten endgültig entfernt</strong>: Mitglieder, Strafen &amp; Kisten, Kassen-Umsätze, hochgeladene Belege &amp; Logos, Termine sowie Abstimmungen.
-          </p>
-          <button id="requestAccountDeletionBtn" type="button" class="small">Kontolöschung &amp; Datenlöschung anzeigen</button>
-        </div>
-      </div>
-    </section>
+    </div>
   </main>
 
-  <nav class="bottom-nav" aria-label="Hauptnavigation">
-    <div class="bottom-nav-inner">
-      <button class="nav-item-btn active" data-tab="dashboard" type="button">
-        <span class="nav-ico">🏠</span>
-        <span>Start</span>
-      </button>
-      <button class="nav-item-btn" data-tab="fines" type="button">
-        <span class="nav-ico">🍺</span>
-        <span>Strafen</span>
-      </button>
-      <button class="nav-item-btn" data-tab="calendar" type="button">
-        <span class="nav-ico">📅</span>
-        <span>Kasse</span>
-      </button>
-      <button class="nav-item-btn" data-tab="polls" type="button">
-        <span class="nav-ico">🗳️</span>
-        <span>Votes</span>
-      </button>
-      <button class="nav-item-btn" data-tab="settings" type="button">
-        <span class="nav-ico">⚙️</span>
-        <span>Einst.</span>
-      </button>
-    </div>
-  </nav>
-
-  <div id="toast" class="toast hidden"></div>
-
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-    const SUPABASE_URL = "https://tizswbspoivrcwvoqfab.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY =
-      "sb_publishable_v_eqldIwoIuIumo9GAw5Bw_PMokr6Wv";
-    const DEFAULT_TEAM_ID = "11111111-1111-4111-8111-111111111111";
-    const CALENDAR_FEED_BASE_URL =
-      "https://tizswbspoivrcwvoqfab.supabase.co/functions/v1/calender-feed";
-    const RECEIPTS_BUCKET = "receipts";
-    const DEFAULT_STORAGE_LIMIT_BYTES = 26214400; // 25 MB
-    const MAX_SINGLE_FILE_BYTES = 5242880; // 5 MB
-
-    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-
-    const nowInit = new Date();
-    const state = {
-      team: null,
-      members: [],
-      rules: [],
-      events: [],
-      entries: [],
-      expenses: [],
-      polls: [],
-      activeMemberId: null,
-      activeTab: "dashboard",
-      showAllRecent: false,
-      lastQuickEntryId: null,
-      lastQuickEntryTitle: "",
-      calYear: nowInit.getFullYear(),
-      calMonth: nowInit.getMonth(),
-      selectedDateKey: null,
-      expensePeriod: "all",
-      expenseFromDate: "",
-      expenseToDate: "",
-    };
-
-    function applyTheme(theme) {
-      const next = theme === "dark" ? "dark" : "light";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("teamkasse_theme", next);
-      const btn = document.getElementById("themeToggleBtn");
-      if (btn) {
-        btn.textContent = next === "light" ? "🌙 Dunkel" : "☀️ Hell";
-      }
-    }
-
-    applyTheme(localStorage.getItem("teamkasse_theme") || "light");
-
-    document.getElementById("themeToggleBtn").addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme") || "light";
-      applyTheme(current === "light" ? "dark" : "light");
-    });
-
-    const eur = (val) =>
-      new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(
-        Number(val || 0)
-      );
-
-    const fmtMb = (bytes) =>
-      `${(Number(bytes || 0) / (1024 * 1024)).toFixed(2)} MB`;
-
-    const fmtDateTime = (iso) => {
-      if (!iso) return "";
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return iso;
-      return d.toLocaleString("de-DE", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    };
-
-    const fmtDateOnly = (isoOrDate) => {
-      if (!isoOrDate) return "";
-      const d = isoOrDate instanceof Date ? isoOrDate : new Date(isoOrDate);
-      if (Number.isNaN(d.getTime())) return String(isoOrDate);
-      return d.toLocaleDateString("de-DE", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-      });
-    };
-
-    function toDateKey(dateObj) {
-      const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
-      if (Number.isNaN(d.getTime())) return "";
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
-
-    function getSignedTxAmount(tx) {
-      const raw = Number(tx?.amount_eur || 0);
-      const kind = String(tx?.entry_type || tx?.kind || tx?.tx_type || "").toLowerCase();
-      if (kind === "income" || kind === "deposit" || kind === "in" || raw < 0) {
-        return raw < 0 ? Math.abs(raw) : raw;
-      }
-      return -Math.abs(raw);
-    }
-
-    function isIncomeTx(tx) {
-      return getSignedTxAmount(tx) > 0;
-    }
-
-    function getActiveTeamId() {
-      return state.team?.id || DEFAULT_TEAM_ID;
-    }
-
-    function getCalendarFeedUrls() {
-      const teamId = getActiveTeamId();
-      const httpsUrl = `${CALENDAR_FEED_BASE_URL}?team_id=${encodeURIComponent(teamId)}`;
-      const webcalUrl = httpsUrl.replace(/^https:\/\//i, "webcal://");
-      return { httpsUrl, webcalUrl };
-    }
-
-    function renderCalendarSubscribeBox() {
-      const { httpsUrl, webcalUrl } = getCalendarFeedUrls();
-      const inputEl = document.getElementById("calendarFeedUrlInput");
-      const linkEl = document.getElementById("webcalSubscribeLink");
-      if (inputEl) inputEl.value = httpsUrl;
-      if (linkEl) linkEl.href = webcalUrl;
-    }
-
-    function getExpenseDateBounds() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = now.getMonth();
-
-      if (state.expensePeriod === "this_month") {
-        const start = new Date(y, m, 1, 0, 0, 0, 0);
-        const end = new Date(y, m + 1, 0, 23, 59, 59, 999);
-        return {
-          start,
-          end,
-          label: `Aktueller Monat (${now.toLocaleDateString("de-DE", { month: "long", year: "numeric" })})`,
-        };
-      }
-
-      if (state.expensePeriod === "last_month") {
-        const ref = new Date(y, m - 1, 1);
-        const start = new Date(ref.getFullYear(), ref.getMonth(), 1, 0, 0, 0, 0);
-        const end = new Date(ref.getFullYear(), ref.getMonth() + 1, 0, 23, 59, 59, 999);
-        return {
-          start,
-          end,
-          label: `Letzter Monat (${ref.toLocaleDateString("de-DE", { month: "long", year: "numeric" })})`,
-        };
-      }
-
-      if (state.expensePeriod === "this_year") {
-        const start = new Date(y, 0, 1, 0, 0, 0, 0);
-        const end = new Date(y, 11, 31, 23, 59, 59, 999);
-        return {
-          start,
-          end,
-          label: `Aktuelles Jahr (${y})`,
-        };
-      }
-
-      if (state.expensePeriod === "last_year") {
-        const ly = y - 1;
-        const start = new Date(ly, 0, 1, 0, 0, 0, 0);
-        const end = new Date(ly, 11, 31, 23, 59, 59, 999);
-        return {
-          start,
-          end,
-          label: `Letztes Jahr (${ly})`,
-        };
-      }
-
-      if (state.expensePeriod === "custom") {
-        const start = state.expenseFromDate
-          ? new Date(`${state.expenseFromDate}T00:00:00`)
-          : null;
-        const end = state.expenseToDate
-          ? new Date(`${state.expenseToDate}T23:59:59.999`)
-          : null;
-        const fromText = state.expenseFromDate ? fmtDateOnly(start) : "Anfang";
-        const toText = state.expenseToDate ? fmtDateOnly(end) : "Heute";
-        return {
-          start,
-          end,
-          label: `Zeitraum ${fromText} – ${toText}`,
-        };
-      }
-
-      return {
-        start: null,
-        end: null,
-        label: "Alle Umsätze (Gesamtübersicht)",
-      };
-    }
-
-    function getFilteredExpenses() {
-      const { start, end, label } = getExpenseDateBounds();
-      const filtered = state.expenses.filter((ex) => {
-        if (!start && !end) return true;
-        const d = new Date(ex.spent_at || ex.created_at);
-        if (Number.isNaN(d.getTime())) return true;
-        if (start && d < start) return false;
-        if (end && d > end) return false;
-        return true;
-      });
-      return { items: filtered, label };
-    }
-
-    function getRuleAmount(rule) {
-      return Number(
-        rule?.amount_eur ?? rule?.default_amount_eur ?? rule?.fine_amount_eur ?? 0
-      );
-    }
-
-    function getRuleItemLabel(rule) {
-      return rule?.item_label ?? rule?.default_item_label ?? "";
-    }
-
-    function isStaffMember(member) {
-      const role = String(member?.role || "").toLowerCase();
-      return ["treasurer", "admin", "deputy"].includes(role);
-    }
-
-    function canManageCashAndRules() {
-      const m = state.members.find((x) => x.id === state.activeMemberId);
-      if (!m) return false;
-      return isStaffMember(m);
-    }
-
-    function getReceiptUrl(path) {
-      if (!path) return null;
-      const { data } = supabase.storage.from(RECEIPTS_BUCKET).getPublicUrl(path);
-      return data?.publicUrl || null;
-    }
-
-    function showToast(message, isError = false) {
-      const el = document.getElementById("toast");
-      el.textContent = message;
-      el.classList.toggle("error", Boolean(isError));
-      el.classList.remove("hidden");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.add("hidden"), 3400);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    async function prepareReceiptFile(file) {
-      if (!file) return null;
-      if (file.type && file.type.startsWith("image/") && file.type !== "image/svg+xml") {
-        const bitmap = await createImageBitmap(file);
-        const maxWidth = 1280;
-        const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
-        const width = Math.max(1, Math.round(bitmap.width * scale));
-        const height = Math.max(1, Math.round(bitmap.height * scale));
-
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(bitmap, 0, 0, width, height);
-
-        const blob = await new Promise((resolve) =>
-          canvas.toBlob(resolve, "image/jpeg", 0.76)
-        );
-        if (blob && blob.size < file.size) {
-          const baseName = file.name.replace(/\.[^.]+$/, "");
-          return new File([blob], `${baseName}.jpg`, { type: "image/jpeg" });
-        }
-      }
-      return file;
-    }
-
-    async function loadAll() {
-      try {
-        const [
-          { data: team, error: teamErr },
-          { data: members, error: memErr },
-          { data: rules, error: ruleErr },
-          { data: events, error: evErr },
-          { data: entries, error: entErr },
-          { data: expenses, error: expErr },
-          { data: polls, error: pollErr },
-        ] = await Promise.all([
-          supabase.from("teams").select("*").eq("id", DEFAULT_TEAM_ID).single(),
-          supabase
-            .from("team_members")
-            .select("*")
-            .eq("team_id", DEFAULT_TEAM_ID)
-            .eq("is_active", true)
-            .order("display_name"),
-          supabase
-            .from("penalty_rules")
-            .select("*")
-            .eq("team_id", DEFAULT_TEAM_ID)
-            .eq("is_active", true)
-            .order("sort_order", { ascending: true, nullsFirst: false }),
-          supabase
-            .from("events")
-            .select("*")
-            .eq("team_id", DEFAULT_TEAM_ID)
-            .order("starts_at", { ascending: true }),
-          supabase
-            .from("fines_and_items")
-            .select("*")
-            .eq("team_id", DEFAULT_TEAM_ID)
-            .order("created_at", { ascending: false }),
-          supabase
-            .from("cash_expenses")
-            .select("*")
-            .eq("team_id", DEFAULT_TEAM_ID)
-            .order("spent_at", { ascending: false }),
-          supabase
-            .from("polls")
-            .select("*, poll_options(*, poll_votes(*))")
-            .eq("team_id", DEFAULT_TEAM_ID)
-            .order("created_at", { ascending: false }),
-        ]);
-
-        const firstErr =
-          teamErr || memErr || ruleErr || evErr || entErr || expErr || pollErr;
-        if (firstErr) throw firstErr;
-
-        state.team = team;
-        state.members = members || [];
-        state.rules = rules || [];
-        state.events = events || [];
-        state.entries = entries || [];
-        state.expenses = expenses || [];
-        state.polls = polls || [];
-
-        if (!state.activeMemberId && state.members.length > 0) {
-          state.activeMemberId = state.members[0].id;
-        }
-
-        render();
-      } catch (err) {
-        console.error(err);
-        showToast("Fehler beim Laden aus Supabase: " + (err.message || err), true);
-      }
-    }
-
-    function getMemberName(id) {
-      return state.members.find((m) => m.id === id)?.display_name || "Mitglied";
-    }
-
-    function getStorageStats() {
-      const limitBytes = Number(state.team?.storage_limit_bytes || DEFAULT_STORAGE_LIMIT_BYTES);
-      const trackedBytes = Number(state.team?.storage_used_bytes || 0);
-      const sumFromExpenses = state.expenses.reduce(
-        (acc, ex) => acc + Number(ex.receipt_size_bytes || 0),
-        0
-      );
-      const usedBytes = Math.max(trackedBytes, sumFromExpenses);
-      return { usedBytes, limitBytes };
-    }
-
-    function renderRoleUI() {
-      const currentMember = state.members.find((m) => m.id === state.activeMemberId);
-      const staff = canManageCashAndRules();
-      const badge = document.getElementById("activeRoleBadge");
-      if (badge) {
-        const mName = currentMember?.display_name || "Gast";
-        const rLabel = staff ? "Kassenwart / Vertretung" : "Mitglied";
-        badge.textContent = `${mName} · ${rLabel}`;
-      }
-
-      const rulesCard = document.getElementById("rulesManagerCard");
-      if (rulesCard) {
-        rulesCard.classList.toggle("hidden", !staff);
-      }
-
-      const staffNotice = document.getElementById("staffSettingsNotice");
-      const staffGrid = document.getElementById("staffSettingsGrid");
-      const deletionBox = document.getElementById("accountDeletionBox");
-      if (staffNotice) staffNotice.classList.toggle("hidden", staff);
-      if (staffGrid) staffGrid.classList.toggle("hidden", !staff);
-      if (deletionBox) deletionBox.classList.toggle("hidden", !staff);
-    }
-
-    function render() {
-      const teamName = state.team?.name || "Teamkasse";
-      const slogan =
-        state.team?.slogan || "Einfache Organisation für Vereine, Stammtische und Co.";
-      document.getElementById("teamSubtitle").textContent = `${teamName} · ${slogan}`;
-
-      renderRoleUI();
-      renderMemberSelects();
-      renderDashboard();
-      renderFinesAndMembers();
-      renderRulesAdmin();
-      renderCalendarAndExpenses();
-      renderPolls();
-      renderTeamLogo();
-      renderOpeningBalances();
-    }
-
-    function renderMemberSelects() {
-      const optionsHtml = state.members
-        .map(
-          (m) =>
-            `<option value="${m.id}" ${m.id === state.activeMemberId ? "selected" : ""}>${escapeHtml(
-              m.display_name
-            )} (${isStaffMember(m) ? "Kassenwart / Vertretung" : "Mitglied"})</option>`
-        )
-        .join("");
-
-      const activeSel = document.getElementById("activeMemberSelect");
-      activeSel.innerHTML = optionsHtml;
-      activeSel.value = state.activeMemberId || "";
-
-      const quickSel = document.getElementById("quickMemberSelect");
-      quickSel.innerHTML = optionsHtml;
-      if (!quickSel.value && state.activeMemberId) quickSel.value = state.activeMemberId;
-
-      const fineSel = document.getElementById("fineMember");
-      fineSel.innerHTML = optionsHtml;
-      if (!fineSel.value && state.activeMemberId) fineSel.value = state.activeMemberId;
-
-      const evSel = document.getElementById("fineEvent");
-      evSel.innerHTML =
-        `<option value="">– Kein Termin verknüpft –</option>` +
-        state.events
-          .map(
-            (ev) =>
-              `<option value="${ev.id}">${escapeHtml(ev.title)} (${fmtDateTime(ev.starts_at)})</option>`
-          )
-          .join("");
-    }
-
-    function renderDashboard() {
-      const settledMoney = state.entries.filter(
-        (e) => e.status === "settled" && e.kind === "money"
-      );
-
-      const cashIn = settledMoney
-        .filter((e) => e.payment_method === "cash")
-        .reduce((acc, e) => acc + Number(e.amount_eur || 0), 0);
-      const digitalIn = settledMoney
-        .filter((e) => e.payment_method === "digital")
-        .reduce((acc, e) => acc + Number(e.amount_eur || 0), 0);
-
-      const cashTxDelta = state.expenses
-        .filter((e) => e.payment_method === "cash")
-        .reduce((acc, e) => acc + getSignedTxAmount(e), 0);
-      const digitalTxDelta = state.expenses
-        .filter((e) => e.payment_method === "digital")
-        .reduce((acc, e) => acc + getSignedTxAmount(e), 0);
-
-      const openingCash = Number(state.team?.opening_balance_cash_eur || 0);
-      const openingDigital = Number(state.team?.opening_balance_digital_eur || 0);
-
-      const cashBalance = openingCash + cashIn + cashTxDelta;
-      const digitalBalance = openingDigital + digitalIn + digitalTxDelta;
-      const totalBalance = cashBalance + digitalBalance;
-
-      document.getElementById("dashTotalBalance").textContent = eur(totalBalance);
-      document.getElementById("dashSplitBalance").textContent =
-        `Bar: ${eur(cashBalance)} · Digital/PayPal: ${eur(digitalBalance)}`;
-
-      const openEntries = state.entries.filter((e) => e.status === "open");
-      const openMoney = openEntries
-        .filter((e) => e.kind === "money")
-        .reduce((acc, e) => acc + Number(e.amount_eur || 0), 0);
-      const openItems = openEntries.filter((e) => e.kind === "item");
-
-      document.getElementById("dashOpenSummary").textContent = eur(openMoney);
-      document.getElementById("dashOpenItemsCount").textContent =
-        `${openItems.length} offene Sachleistung(en) / Kiste(n)`;
-
-      const now = new Date();
-      const upcoming = state.events.find((ev) => new Date(ev.starts_at) >= now);
-      if (upcoming) {
-        document.getElementById("dashNextEventTitle").textContent = upcoming.title;
-        document.getElementById("dashNextEventMeta").textContent =
-          `${fmtDateTime(upcoming.starts_at)}${upcoming.location ? " · " + upcoming.location : ""}`;
-      } else {
-        document.getElementById("dashNextEventTitle").textContent = "Kein kommender Termin";
-        document.getElementById("dashNextEventMeta").textContent = "Im Reiter Kasse neuen Termin anlegen";
-      }
-
-      const goal = Number(state.team?.savings_goal_eur || 500);
-      const currentSaved = Math.max(0, totalBalance);
-      const pct = goal > 0 ? Math.min(100, Math.round((currentSaved / goal) * 100)) : 0;
-      document.getElementById("dashGoalLabel").textContent = `${eur(currentSaved)} / ${eur(goal)}`;
-      document.getElementById("dashGoalBar").style.width = `${pct}%`;
-      document.getElementById("dashGoalPercent").textContent = `${pct} % erreicht`;
-
-      const rulesContainer = document.getElementById("quickRulesList");
-      if (!state.rules.length) {
-        rulesContainer.innerHTML = `<span class="muted">Keine Starter-Regeln gefunden.</span>`;
-      } else {
-        rulesContainer.innerHTML = state.rules
-          .map((r) => {
-            const itemLbl = getRuleItemLabel(r);
-            const amt = getRuleAmount(r);
-            const label =
-              r.kind === "item"
-                ? `${escapeHtml(r.title)} (${escapeHtml(itemLbl || "Kiste/Runde")})`
-                : `${escapeHtml(r.title)} (${eur(amt)})`;
-            return `<button class="rule-chip" data-rule-id="${r.id}" type="button">${label}</button>`;
-          })
-          .join("");
-      }
-
-      const undoBox = document.getElementById("undoQuickBookingBox");
-      const undoText = document.getElementById("undoQuickBookingText");
-      const hasUndo = Boolean(
-        state.lastQuickEntryId &&
-          state.entries.some((e) => e.id === state.lastQuickEntryId)
-      );
-      if (undoBox) {
-        undoBox.classList.toggle("hidden", !hasUndo);
-        if (hasUndo && undoText) {
-          undoText.textContent = `Zuletzt per 1-Tap gebucht: "${state.lastQuickEntryTitle}"`;
-        }
-      }
-
-      const recentContainer = document.getElementById("dashRecentEntries");
-      const toggleBtn = document.getElementById("toggleAllRecentBtn");
-      const limit = state.showAllRecent ? state.entries.length : 3;
-      const recent = state.entries.slice(0, limit);
-      if (toggleBtn) {
-        toggleBtn.classList.toggle("hidden", state.entries.length <= 3);
-        toggleBtn.textContent = state.showAllRecent ? "Weniger" : "Alle anzeigen";
-      }
-      recentContainer.innerHTML = recent.length
-        ? recent.map((e) => renderEntryRow(e, false)).join("")
-        : `<p class="muted">Noch keine Buchungen vorhanden.</p>`;
-    }
-
-    function renderEntryRow(e, showSettleButton = true) {
-      const memberName = getMemberName(e.member_id);
-      const valueText =
-        e.kind === "item"
-          ? `<span class="badge item">${escapeHtml(e.item_label || "Sachleistung")}</span>`
-          : `<strong>${eur(e.amount_eur)}</strong> <span class="muted">(${e.payment_method === "digital" ? "Digital/PayPal" : "Bar"})</span>`;
-
-      const statusBadge =
-        e.status === "settled"
-          ? `<span class="badge settled">Erledigt ${e.settled_at ? "· " + fmtDateTime(e.settled_at) : ""}</span>`
-          : `<span class="badge open">Offen</span>`;
-
-      const settleBtn =
-        showSettleButton && e.status === "open"
-          ? `<button class="small primary" data-settle-id="${e.id}" type="button">Erledigt</button>`
-          : "";
-
-      return `
-        <div class="list-item">
-          <div>
-            <div><strong>${escapeHtml(memberName)}</strong> · ${escapeHtml(e.title)}</div>
-            <div class="muted">${valueText} · ${fmtDateTime(e.created_at)}</div>
+  <!-- VIEW: MAIN APP -->
+  <main id="view-app" class="container hidden">
+    <!-- Onboarding if no team yet -->
+    <section id="team-setup" class="card hidden">
+      <h2 style="margin-top:0;">Team erstellen oder beitreten</h2>
+      <p class="muted">Dein Konto ist noch keinem Team zugeordnet. Lege ein neues Team an, um sofort als Kassenwart zu starten.</p>
+      <label for="newTeamName">Teamname</label>
+      <input id="newTeamName" placeholder="z. B. 1. Herren FC Musterstadt" />
+      <label for="newTeamStartBalance">Startguthaben (€)</label>
+      <input id="newTeamStartBalance" type="number" step="0.01" value="0" />
+      <button class="btn mt-4" onclick="createTeam()">Team anlegen</button>
+    </section>
+
+    <!-- Dashboard Content -->
+    <div id="app-content" class="hidden">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">Übersicht</button>
+        <button class="tab-btn" data-tab="fines" onclick="switchTab('fines')">Strafen & Kisten</button>
+        <button class="tab-btn" data-tab="transactions" onclick="switchTab('transactions')">Kassen-Umsätze</button>
+        <button class="tab-btn" data-tab="calendar" onclick="switchTab('calendar')">Termine (6 Monate)</button>
+        <button class="tab-btn" data-tab="polls" onclick="switchTab('polls')">Abstimmungen</button>
+        <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">Verwaltung</button>
+      </nav>
+
+      <!-- TAB: OVERVIEW -->
+      <section id="tab-overview">
+        <div class="grid-3">
+          <div class="card">
+            <div class="kpi-label">Aktueller Kassenstand</div>
+            <div class="kpi-val kpi-pos" id="kpiBalance">0,00 €</div>
+            <div class="muted" id="kpiStartBalance">Startguthaben: 0,00 €</div>
           </div>
-          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-            ${statusBadge}
-            ${settleBtn}
+          <div class="card">
+            <div class="kpi-label">Offene Strafen</div>
+            <div class="kpi-val kpi-neg" id="kpiOpenFines">0,00 €</div>
+            <div class="muted" id="kpiOpenCount">0 offene Posten</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Mitglieder</div>
+            <div class="kpi-val" id="kpiMembers">0</div>
+            <div class="muted" id="kpiRoleText">Rolle: Mitglied</div>
           </div>
         </div>
-      `;
-    }
 
-    function renderFinesAndMembers() {
-      const openEntries = state.entries.filter((e) => e.status === "open");
-      const openList = document.getElementById("openEntriesList");
-      openList.innerHTML = openEntries.length
-        ? openEntries.map((e) => renderEntryRow(e, true)).join("")
-        : `<p class="muted">Alles erledigt – keine offenen Strafen oder Kisten!</p>`;
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="margin-top:0;">Nächste Termine</h3>
+            <div id="overviewEvents" class="muted">Keine bevorstehenden Termine.</div>
+          </div>
+          <div class="card">
+            <h3 style="margin-top:0;">Offene Abstimmungen</h3>
+            <div id="overviewPolls" class="muted">Aktuell keine Abstimmungen.</div>
+          </div>
+        </div>
+      </section>
 
-      const membersList = document.getElementById("membersOverviewList");
-      membersList.innerHTML = state.members
-        .map((m) => {
-          const mOpen = openEntries.filter((e) => e.member_id === m.id);
-          const mOpenMoney = mOpen
-            .filter((e) => e.kind === "money")
-            .reduce((a, b) => a + Number(b.amount_eur || 0), 0);
-          const mOpenItems = mOpen.filter((e) => e.kind === "item").length;
-
-          return `
-            <div class="list-item">
-              <div>
-                <strong>${escapeHtml(m.display_name)}</strong>
-                <div class="muted">${isStaffMember(m) ? "Kassenwart / Vertretung" : "Mitglied"}</div>
-              </div>
-              <div style="text-align:right;">
-                <div>${eur(mOpenMoney)} offen</div>
-                <div class="muted">${mOpenItems} offene Kiste(n)/Runde(n)</div>
-              </div>
+      <!-- TAB: FINES & ITEMS -->
+      <section id="tab-fines" class="hidden">
+        <div class="card admin-only hidden">
+          <h3 style="margin-top:0;">Strafe oder Sachleistung erfassen</h3>
+          <div class="grid-3">
+            <div>
+              <label for="fineMember">Mitglied</label>
+              <select id="fineMember"></select>
             </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderRulesAdmin() {
-      const container = document.getElementById("rulesAdminList");
-      if (!container) return;
-      if (!state.rules.length) {
-        container.innerHTML = `<p class="muted">Keine aktiven Regeln vorhanden.</p>`;
-        return;
-      }
-
-      container.innerHTML = state.rules
-        .map((r) => {
-          const isItem = r.kind === "item";
-          const valDisplay = isItem
-            ? `<span class="badge item">${escapeHtml(getRuleItemLabel(r) || "Kiste/Runde")}</span>`
-            : `<strong>${eur(getRuleAmount(r))}</strong>`;
-
-          return `
-            <div class="list-item">
-              <div>
-                <strong>${escapeHtml(r.title)}</strong>
-                <div class="muted">${isItem ? "Sachleistung" : "Geldstrafe"} · ${valDisplay}</div>
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="small" data-edit-rule-id="${r.id}" type="button">${isItem ? "Kiste/Label ändern" : "Betrag ändern"}</button>
-                <button class="small" data-disable-rule-id="${r.id}" type="button">Ausblenden</button>
-              </div>
+            <div>
+              <label for="fineRule">Regel (optional)</label>
+              <select id="fineRule" onchange="applyPenaltyRule()"></select>
             </div>
-          `;
-        })
-        .join("");
-    }
-
-    function renderMonthCalendar() {
-      const titleEl = document.getElementById("calMonthTitle");
-      const gridEl = document.getElementById("calDaysGrid");
-      const detailEl = document.getElementById("selectedDayEventsBox");
-      if (!titleEl || !gridEl) return;
-
-      const firstOfMonth = new Date(state.calYear, state.calMonth, 1);
-      titleEl.textContent = firstOfMonth.toLocaleDateString("de-DE", {
-        month: "long",
-        year: "numeric",
-      });
-
-      const eventsByDay = new Map();
-      state.events.forEach((ev) => {
-        const key = toDateKey(ev.starts_at);
-        if (!key) return;
-        if (!eventsByDay.has(key)) eventsByDay.set(key, []);
-        eventsByDay.get(key).push(ev);
-      });
-
-      const startWeekday = (firstOfMonth.getDay() + 6) % 7; // Mo=0 .. So=6
-      const daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
-
-      let html = "";
-      for (let i = 0; i < startWeekday; i++) {
-        html += `<div class="cal-day-btn muted-day">·</div>`;
-      }
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const dObj = new Date(state.calYear, state.calMonth, day);
-        const key = toDateKey(dObj);
-        const dayEvs = eventsByDay.get(key) || [];
-        const hasEv = dayEvs.length > 0;
-        const isSel = state.selectedDateKey === key;
-
-        html += `
-          <button
-            type="button"
-            class="cal-day-btn ${hasEv ? "has-events" : ""} ${isSel ? "selected-day" : ""}"
-            data-cal-day="${key}"
-            title="${hasEv ? `${dayEvs.length} Termin(e)` : "Keine Termine"}"
-          >
-            <span>${day}</span>
-            ${hasEv ? `<span class="cal-dot"></span>` : `<span style="height:6px;"></span>`}
-          </button>
-        `;
-      }
-
-      gridEl.innerHTML = html;
-
-      if (detailEl) {
-        if (!state.selectedDateKey) {
-          detailEl.innerHTML = `<div class="muted">Tippe auf einen markierten Tag, um anstehende Termine zu sehen.</div>`;
-        } else {
-          const dayEvs = eventsByDay.get(state.selectedDateKey) || [];
-          const readableDay = fmtDateOnly(`${state.selectedDateKey}T12:00:00`);
-          if (!dayEvs.length) {
-            detailEl.innerHTML = `<div class="muted">Am <strong>${escapeHtml(readableDay)}</strong> stehen keine Termine an.</div>`;
-          } else {
-            detailEl.innerHTML =
-              `<div style="margin-bottom:6px;"><strong>Termine am ${escapeHtml(readableDay)}:</strong></div>` +
-              dayEvs
-                .map(
-                  (ev) => `
-                    <div class="list-item" style="margin-bottom:6px;">
-                      <div>
-                        <strong>${escapeHtml(ev.title)}</strong>
-                        <div class="muted">${fmtDateTime(ev.starts_at)}${ev.location ? " · " + escapeHtml(ev.location) : ""}</div>
-                      </div>
-                      <button class="small" data-ics-id="${ev.id}" type="button">.ics</button>
-                    </div>
-                  `
-                )
-                .join("");
-          }
-        }
-      }
-    }
-
-    function renderCalendarAndExpenses() {
-      renderMonthCalendar();
-      renderCalendarSubscribeBox();
-
-      const { usedBytes, limitBytes } = getStorageStats();
-      const quotaEl = document.getElementById("storageQuotaInfo");
-      if (quotaEl) {
-        quotaEl.textContent = `Beleg-Speicher: ${fmtMb(usedBytes)} / ${fmtMb(limitBytes)} belegt · Fotos werden automatisch verkleinert (max. 5 MB/Datei).`;
-      }
-
-      const now = new Date();
-      const upcomingEvents = state.events.filter((ev) => new Date(ev.starts_at) >= now);
-      const pastEvents = state.events
-        .filter((ev) => new Date(ev.starts_at) < now)
-        .sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at));
-
-      const upList = document.getElementById("upcomingEventsList");
-      if (upList) {
-        upList.innerHTML = upcomingEvents.length
-          ? upcomingEvents
-              .map(
-                (ev) => `
-                  <div class="list-item">
-                    <div>
-                      <strong>${escapeHtml(ev.title)}</strong>
-                      <div class="muted">${fmtDateTime(ev.starts_at)}${ev.location ? " · " + escapeHtml(ev.location) : ""}</div>
-                      ${ev.description ? `<div class="muted">${escapeHtml(ev.description)}</div>` : ""}
-                    </div>
-                    <button class="small" data-ics-id="${ev.id}" type="button">.ics Export</button>
-                  </div>
-                `
-              )
-              .join("")
-          : `<p class="muted">Keine kommenden Termine eingetragen.</p>`;
-      }
-
-      const pastList = document.getElementById("pastEventsList");
-      if (pastList) {
-        pastList.innerHTML = pastEvents.length
-          ? pastEvents
-              .map(
-                (ev) => `
-                  <div class="list-item past-event">
-                    <div>
-                      <strong>${escapeHtml(ev.title)}</strong> <span class="badge past">Vergangen</span>
-                      <div class="muted">${fmtDateTime(ev.starts_at)}${ev.location ? " · " + escapeHtml(ev.location) : ""}</div>
-                    </div>
-                    <button class="small" data-ics-id="${ev.id}" type="button">.ics</button>
-                  </div>
-                `
-              )
-              .join("")
-          : `<p class="muted">Keine vergangenen Termine.</p>`;
-      }
-
-      const { items: filteredExpenses, label } = getFilteredExpenses();
-      const netTotal = filteredExpenses.reduce(
-        (sum, ex) => sum + getSignedTxAmount(ex),
-        0
-      );
-
-      document.getElementById("expensePeriodLabel").textContent = label;
-      document.getElementById("expenseFilteredCount").textContent = String(filteredExpenses.length);
-      document.getElementById("expenseFilteredTotal").textContent =
-        `${netTotal >= 0 ? "+" : ""}${eur(netTotal)}`;
-
-      const expList = document.getElementById("expensesList");
-      expList.innerHTML = filteredExpenses.length
-        ? filteredExpenses
-            .map((ex) => {
-              const signedAmt = getSignedTxAmount(ex);
-              const isInc = signedAmt > 0;
-              const receiptUrl = getReceiptUrl(ex.receipt_path);
-              const receiptBtn = receiptUrl
-                ? `<a class="receipt-link" href="${escapeHtml(receiptUrl)}" target="_blank" rel="noopener noreferrer">Beleg</a>`
-                : `<span class="muted">Kein Beleg</span>`;
-              return `
-                <div class="list-item">
-                  <div>
-                    <strong>${escapeHtml(ex.title)}</strong>
-                    <div class="muted">${isInc ? "Einnahme" : "Ausgabe"} · ${fmtDateTime(ex.spent_at)} · ${ex.payment_method === "digital" ? "Digital/PayPal" : "Bar"}${ex.receipt_name ? " · " + escapeHtml(ex.receipt_name) : ""}</div>
-                  </div>
-                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                    ${receiptBtn}
-                    <strong>${isInc ? "+" : "-"}${eur(Math.abs(signedAmt))}</strong>
-                  </div>
-                </div>
-              `;
-            })
-            .join("")
-        : `<p class="muted">Keine Kassen-Umsätze im gewählten Zeitraum vorhanden.</p>`;
-    }
-
-    function openTransactionsPdfReport() {
-      const { items, label } = getFilteredExpenses();
-      const teamName = state.team?.name || "Teamkasse";
-      const slogan =
-        state.team?.slogan || "Einfache Organisation für Vereine, Stammtische und Co.";
-
-      const incomeSum = items
-        .filter((x) => isIncomeTx(x))
-        .reduce((s, x) => s + Math.abs(getSignedTxAmount(x)), 0);
-      const expenseSum = items
-        .filter((x) => !isIncomeTx(x))
-        .reduce((s, x) => s + Math.abs(getSignedTxAmount(x)), 0);
-      const netSaldo = incomeSum - expenseSum;
-
-      const rowsHtml = items.length
-        ? items
-            .map((ex, idx) => {
-              const signedAmt = getSignedTxAmount(ex);
-              const isInc = signedAmt > 0;
-              return `
-              <tr>
-                <td>${idx + 1}</td>
-                <td>${escapeHtml(fmtDateTime(ex.spent_at))}</td>
-                <td>${isInc ? "Einnahme" : "Ausgabe"}</td>
-                <td><strong>${escapeHtml(ex.title)}</strong></td>
-                <td>${ex.payment_method === "digital" ? "Digital / PayPal" : "Bar"}</td>
-                <td>${ex.receipt_name ? escapeHtml(ex.receipt_name) : "–"}</td>
-                <td style="text-align:right; white-space:nowrap;"><strong>${isInc ? "+" : "-"}${eur(Math.abs(signedAmt))}</strong></td>
-              </tr>
-            `;
-            })
-            .join("")
-        : `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:18px;">Keine Umsätze im gewählten Zeitraum vorhanden.</td></tr>`;
-
-      const reportHtml = `<!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8" />
-  <title>Kassen-Umsätze – ${escapeHtml(teamName)}</title>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: #0f172a;
-      margin: 28px;
-      line-height: 1.45;
-    }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      border-bottom: 2px solid #0f172a;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
-    }
-    h1 { margin: 0 0 4px; font-size: 1.45rem; }
-    .muted { color: #475569; font-size: 0.9rem; }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .box {
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 10px 12px;
-      background: #f8fafc;
-    }
-    .box .lbl { font-size: 0.8rem; color: #475569; }
-    .box .val { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 8px;
-      font-size: 0.88rem;
-    }
-    th, td {
-      border-bottom: 1px solid #e2e8f0;
-      padding: 8px 6px;
-      text-align: left;
-      vertical-align: top;
-    }
-    th {
-      background: #f1f5f9;
-      font-weight: 600;
-      border-top: 1px solid #cbd5e1;
-    }
-    tfoot td {
-      border-top: 2px solid #0f172a;
-      border-bottom: none;
-      padding-top: 10px;
-      font-size: 1rem;
-    }
-    .print-bar {
-      margin-bottom: 16px;
-      display: flex;
-      gap: 10px;
-    }
-    @media print {
-      .print-bar { display: none; }
-      body { margin: 14px; }
-    }
-  </style>
-</head>
-<body>
-  <div class="print-bar">
-    <button onclick="window.print()" style="padding:8px 14px; font-weight:600; cursor:pointer;">Als PDF speichern / Drucken</button>
-    <button onclick="window.close()" style="padding:8px 14px; cursor:pointer;">Fenster schließen</button>
-  </div>
-
-  <div class="top">
-    <div>
-      <h1>Kassen-Umsätze – ${escapeHtml(teamName)}</h1>
-      <div class="muted">${escapeHtml(slogan)}</div>
-      <div class="muted" style="margin-top:4px;"><strong>Zeitraum:</strong> ${escapeHtml(label)}</div>
-    </div>
-    <div class="muted" style="text-align:right;">
-      Erstellt am:<br/>
-      <strong>${escapeHtml(new Date().toLocaleString("de-DE"))}</strong>
-    </div>
-  </div>
-
-  <div class="summary-grid">
-    <div class="box">
-      <div class="lbl">Einnahmen (${items.length} Buchungen gesamt)</div>
-      <div class="val">+${eur(incomeSum)}</div>
-    </div>
-    <div class="box">
-      <div class="lbl">Ausgaben</div>
-      <div class="val">-${eur(expenseSum)}</div>
-    </div>
-    <div class="box">
-      <div class="lbl">Saldo im Zeitraum</div>
-      <div class="val">${netSaldo >= 0 ? "+" : ""}${eur(netSaldo)}</div>
-    </div>
-  </div>
-
-  <table>
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Datum</th>
-        <th>Art</th>
-        <th>Verwendungszweck</th>
-        <th>Kasse</th>
-        <th>Beleg</th>
-        <th style="text-align:right;">Betrag</th>
-      </tr>
-    </thead>
-    <tbody>
-      ${rowsHtml}
-    </tbody>
-    <tfoot>
-      <tr>
-        <td colspan="6" style="text-align:right;"><strong>Saldo im Zeitraum:</strong></td>
-        <td style="text-align:right;"><strong>${netSaldo >= 0 ? "+" : ""}${eur(netSaldo)}</strong></td>
-      </tr>
-    </tfoot>
-  </table>
-</body>
-</html>`;
-
-      const win = window.open("", "_blank", "width=900,height=700");
-      if (!win) {
-        showToast("Bitte Pop-ups für den PDF-Export erlauben.", true);
-        return;
-      }
-      win.document.open();
-      win.document.write(reportHtml);
-      win.document.close();
-      win.focus();
-      setTimeout(() => {
-        try {
-          win.print();
-        } catch (_) {}
-      }, 250);
-    }
-    function renderPolls() {
-      const container = document.getElementById("pollsList");
-      if (!state.polls.length) {
-        container.innerHTML = `<p class="muted">Aktuell keine Abstimmungen vorhanden.</p>`;
-        return;
-      }
-
-      container.innerHTML = state.polls
-        .map((poll) => {
-          const options = poll.poll_options || [];
-          const allVotes = options.flatMap((opt) => opt.poll_votes || []);
-          const totalVotes = allVotes.length;
-
-          const optHtml = options
-            .map((opt) => {
-              const votes = (opt.poll_votes || []).filter((v) => {
-                const vid = v.poll_option_id ?? v.option_id;
-                return vid ? vid === opt.id : true;
-              }).length;
-              const pct = totalVotes > 0 ? Math.round((votes / totalVotes) * 100) : 0;
-              return `
-                <div class="list-item">
-                  <div>
-                    <strong>${escapeHtml(opt.label)}</strong>
-                    <div class="muted">${votes} Stimme(n) · ${pct} %</div>
-                  </div>
-                  <button class="small primary" data-vote-poll="${poll.id}" data-vote-option="${opt.id}" type="button">Abstimmen</button>
-                </div>
-              `;
-            })
-            .join("");
-
-          return `
-            <div class="card" style="background:var(--panel-2); margin-bottom:12px;">
-              <h3 style="margin-bottom:4px;">${escapeHtml(poll.question)}</h3>
-              <div class="muted" style="margin-bottom:8px;">Gesamtstimmen: ${totalVotes}</div>
-              ${optHtml}
+            <div>
+              <label for="fineAmount">Betrag (€) / Menge</label>
+              <input id="fineAmount" type="number" step="0.50" value="5" />
             </div>
-          `;
-        })
-        .join("");
-    }
-
-    function downloadIcsForEvent(ev) {
-      const dtStart = new Date(ev.starts_at)
-        .toISOString()
-        .replace(/[-:]/g, "")
-        .replace(/\.\d{3}/, "");
-      const ics = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//Teamkasse//Berwald Digitalwerk//DE",
-        "BEGIN:VEVENT",
-        `UID:${ev.id}@teamkasse`,
-        `DTSTAMP:${dtStart}`,
-        `DTSTART:${dtStart}`,
-        `SUMMARY:${String(ev.title || "Termin").replace(/\n/g, " ")}`,
-        `LOCATION:${String(ev.location || "").replace(/\n/g, " ")}`,
-        `DESCRIPTION:${String(ev.description || "").replace(/\n/g, " ")}`,
-        "END:VEVENT",
-        "END:VCALENDAR",
-      ].join("\r\n");
-
-      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${(ev.title || "termin").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.ics`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function switchTab(tab) {
-      state.activeTab = tab;
-      document.querySelectorAll(".nav-item-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === tab);
-      });
-      document.querySelectorAll(".tab-panel").forEach((panel) => {
-        panel.classList.toggle("hidden", panel.id !== `tab-${tab}`);
-      });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    document.querySelectorAll(".nav-item-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (btn.dataset.tab) switchTab(btn.dataset.tab);
-      });
-    });
-
-    const menuToggleBtn = document.getElementById("menuToggleBtn");
-    const headerDrawer = document.getElementById("headerDrawer");
-    menuToggleBtn.addEventListener("click", () => {
-      const willOpen = headerDrawer.classList.contains("hidden");
-      headerDrawer.classList.toggle("hidden", !willOpen);
-      menuToggleBtn.setAttribute("aria-expanded", String(willOpen));
-    });
-
-    // Kalender-Vorausschau Steuerung
-    document.getElementById("prevMonthBtn").addEventListener("click", () => {
-      const d = new Date(state.calYear, state.calMonth - 1, 1);
-      state.calYear = d.getFullYear();
-      state.calMonth = d.getMonth();
-      renderMonthCalendar();
-    });
-
-    document.getElementById("nextMonthBtn").addEventListener("click", () => {
-      const d = new Date(state.calYear, state.calMonth + 1, 1);
-      state.calYear = d.getFullYear();
-      state.calMonth = d.getMonth();
-      renderMonthCalendar();
-    });
-
-    document.getElementById("jumpPlus6MonthsBtn").addEventListener("click", () => {
-      const d = new Date(state.calYear, state.calMonth + 6, 1);
-      state.calYear = d.getFullYear();
-      state.calMonth = d.getMonth();
-      renderMonthCalendar();
-    });
-
-    // Kalender-Link kopieren
-    document.getElementById("copyCalendarUrlBtn").addEventListener("click", async () => {
-      const { httpsUrl } = getCalendarFeedUrls();
-      const inputEl = document.getElementById("calendarFeedUrlInput");
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(httpsUrl);
-        } else if (inputEl) {
-          inputEl.select();
-          document.execCommand("copy");
-        }
-        showToast("Kalender-Link in die Zwischenablage kopiert");
-      } catch (err) {
-        showToast("Kopieren nicht möglich – bitte Link manuell kopieren.", true);
-      }
-    });
-
-    // Zeitraum-Filter für Kassen-Umsätze
-    const periodSelectEl = document.getElementById("expensePeriodSelect");
-    periodSelectEl.addEventListener("change", (e) => {
-      state.expensePeriod = e.target.value;
-      const isCustom = state.expensePeriod === "custom";
-      document.getElementById("customRangeBox").classList.toggle("hidden", !isCustom);
-      renderCalendarAndExpenses();
-    });
-
-    document.getElementById("expenseFromDate").addEventListener("change", (e) => {
-      state.expenseFromDate = e.target.value;
-      renderCalendarAndExpenses();
-    });
-
-    document.getElementById("expenseToDate").addEventListener("change", (e) => {
-      state.expenseToDate = e.target.value;
-      renderCalendarAndExpenses();
-    });
-
-    document
-      .getElementById("exportExpensesPdfBtn")
-      .addEventListener("click", openTransactionsPdfReport);
-
-    // Letzte Buchungen Alle anzeigen / Weniger
-    document.getElementById("toggleAllRecentBtn").addEventListener("click", () => {
-      state.showAllRecent = !state.showAllRecent;
-      renderDashboard();
-    });
-
-    // Rückgängig für letzte 1-Tap-Buchung
-    document.getElementById("undoQuickBookingBtn").addEventListener("click", async () => {
-      if (!state.lastQuickEntryId) return;
-      try {
-        const { error } = await supabase
-          .from("fines_and_items")
-          .delete()
-          .eq("id", state.lastQuickEntryId);
-        if (error) throw error;
-        state.lastQuickEntryId = null;
-        state.lastQuickEntryTitle = "";
-        showToast("1-Tap-Buchung rückgängig gemacht");
-        await loadAll();
-      } catch (err) {
-        showToast("Rückgängig fehlgeschlagen: " + err.message, true);
-      }
-    });
-
-    // Aktives Mitglied wechseln
-    document.getElementById("activeMemberSelect").addEventListener("change", (e) => {
-      state.activeMemberId = e.target.value;
-      document.getElementById("quickMemberSelect").value = state.activeMemberId;
-      document.getElementById("fineMember").value = state.activeMemberId;
-      render();
-    });
-
-    document.getElementById("refreshBtn").addEventListener("click", loadAll);
-
-    // 1-Tap Starter-Regel
-    document.getElementById("quickRulesList").addEventListener("click", async (e) => {
-      const btn = e.target.closest("[data-rule-id]");
-      if (!btn) return;
-      const rule = state.rules.find((r) => r.id === btn.dataset.ruleId);
-      const memberId =
-        document.getElementById("quickMemberSelect").value || state.activeMemberId;
-      if (!rule || !memberId) return;
-
-      try {
-        const isItem = rule.kind === "item";
-        const { data: inserted, error } = await supabase
-          .from("fines_and_items")
-          .insert({
-            team_id: DEFAULT_TEAM_ID,
-            member_id: memberId,
-            rule_id: rule.id,
-            kind: isItem ? "item" : "money",
-            title: rule.title,
-            amount_eur: isItem ? 0 : getRuleAmount(rule),
-            item_label: isItem ? getRuleItemLabel(rule) || rule.title : null,
-            payment_method: isItem ? "item" : "cash",
-            status: "open",
-            created_by_member_id: state.activeMemberId,
-          })
-          .select("id, title")
-          .single();
-        if (error) throw error;
-
-        state.lastQuickEntryId = inserted?.id || null;
-        state.lastQuickEntryTitle = `${rule.title} (${getMemberName(memberId)})`;
-        showToast(`"${rule.title}" für ${getMemberName(memberId)} verbucht`);
-        await loadAll();
-      } catch (err) {
-        showToast("Fehler beim Verbuchen: " + err.message, true);
-      }
-    });
-
-    // Strafe / Sachleistung Formular
-    const fineKindEl = document.getElementById("fineKind");
-    fineKindEl.addEventListener("change", () => {
-      const isItem = fineKindEl.value === "item";
-      document.getElementById("amountField").classList.toggle("hidden", isItem);
-      document.getElementById("paymentMethodField").classList.toggle("hidden", isItem);
-      document.getElementById("itemField").classList.toggle("hidden", !isItem);
-    });
-
-    document.getElementById("fineForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const kind = document.getElementById("fineKind").value;
-      const memberId = document.getElementById("fineMember").value;
-      const title = document.getElementById("fineTitle").value.trim();
-      const amountEur = Number(document.getElementById("fineAmount").value || 0);
-      const itemLabel =
-        document.getElementById("fineItemLabel").value.trim() || title;
-      const paymentMethod =
-        kind === "item" ? "item" : document.getElementById("finePaymentMethod").value;
-      const eventId = document.getElementById("fineEvent").value || null;
-
-      try {
-        const { error } = await supabase.from("fines_and_items").insert({
-          team_id: DEFAULT_TEAM_ID,
-          member_id: memberId,
-          event_id: eventId,
-          kind,
-          title,
-          amount_eur: kind === "money" ? amountEur : 0,
-          item_label: kind === "item" ? itemLabel : null,
-          payment_method: paymentMethod,
-          status: "open",
-          created_by_member_id: state.activeMemberId,
-        });
-        if (error) throw error;
-        document.getElementById("fineTitle").value = "";
-        document.getElementById("fineItemLabel").value = "";
-        showToast("Eintrag gespeichert");
-        await loadAll();
-      } catch (err) {
-        showToast("Fehler beim Speichern: " + err.message, true);
-      }
-    });
-
-    // Regel-Formular (neu anlegen)
-    const ruleKindEl = document.getElementById("ruleKind");
-    ruleKindEl.addEventListener("change", () => {
-      const isItem = ruleKindEl.value === "item";
-      document.getElementById("ruleAmountBox").classList.toggle("hidden", isItem);
-      document.getElementById("ruleItemBox").classList.toggle("hidden", !isItem);
-    });
-
-    document.getElementById("ruleForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!canManageCashAndRules()) {
-        showToast("Nur Kassenwart oder Vertretung dürfen Regeln ändern.", true);
-        return;
-      }
-
-      const title = document.getElementById("ruleTitle").value.trim();
-      const kind = document.getElementById("ruleKind").value;
-      const amount = Number(document.getElementById("ruleAmount").value || 0);
-      const itemLabel = document.getElementById("ruleItemLabel").value.trim() || "1 Kiste";
-      const nextSort = (state.rules.length + 1) * 10;
-
-      try {
-        const payload = {
-          team_id: DEFAULT_TEAM_ID,
-          title,
-          kind,
-          sort_order: nextSort,
-          is_active: true,
-        };
-        if (kind === "item") {
-          payload.item_label = itemLabel;
-          payload.default_item_label = itemLabel;
-          payload.amount_eur = 0;
-          payload.default_amount_eur = 0;
-        } else {
-          payload.amount_eur = amount;
-          payload.default_amount_eur = amount;
-        }
-
-        const { error } = await supabase.from("penalty_rules").insert(payload);
-        if (error) throw error;
-        e.target.reset();
-        document.getElementById("ruleAmount").value = "3.00";
-        showToast("Neue Regel gespeichert");
-        await loadAll();
-      } catch (err) {
-        showToast("Fehler beim Speichern der Regel: " + err.message, true);
-      }
-    });
-
-    // Aktionen auf Einträgen, Regeln, Kalendern & Umfragen
-    document.body.addEventListener("click", async (e) => {
-      const dayBtn = e.target.closest("[data-cal-day]");
-      if (dayBtn) {
-        state.selectedDateKey = dayBtn.dataset.calDay;
-        renderMonthCalendar();
-        return;
-      }
-
-      const settleBtn = e.target.closest("[data-settle-id]");
-      if (settleBtn) {
-        try {
-          const { error } = await supabase
-            .from("fines_and_items")
-            .update({
-              status: "settled",
-              settled_at: new Date().toISOString(),
-              settled_by_member_id: state.activeMemberId,
-            })
-            .eq("id", settleBtn.dataset.settleId);
-          if (error) throw error;
-          showToast("Als erledigt markiert");
-          await loadAll();
-        } catch (err) {
-          showToast("Fehler beim Aktualisieren: " + err.message, true);
-        }
-        return;
-      }
-
-      const editRuleBtn = e.target.closest("[data-edit-rule-id]");
-      if (editRuleBtn) {
-        if (!canManageCashAndRules()) {
-          showToast("Nur Kassenwart oder Vertretung dürfen Regeln ändern.", true);
-          return;
-        }
-        const rule = state.rules.find((r) => r.id === editRuleBtn.dataset.editRuleId);
-        if (!rule) return;
-
-        try {
-          if (rule.kind === "item") {
-            const nextLabel = prompt(
-              `Sachleistung / Kiste für "${rule.title}" festlegen:`,
-              getRuleItemLabel(rule) || "1 Kiste Bier"
-            );
-            if (nextLabel === null) return;
-            const cleanLabel = nextLabel.trim();
-            if (!cleanLabel) return;
-            const { error } = await supabase
-              .from("penalty_rules")
-              .update({ item_label: cleanLabel, default_item_label: cleanLabel })
-              .eq("id", rule.id);
-            if (error) throw error;
-          } else {
-            const nextAmtRaw = prompt(
-              `Neuen Betrag (€) für "${rule.title}" eingeben:`,
-              String(getRuleAmount(rule))
-            );
-            if (nextAmtRaw === null) return;
-            const nextAmt = Number(String(nextAmtRaw).replace(",", "."));
-            if (Number.isNaN(nextAmt) || nextAmt < 0) {
-              showToast("Bitte einen gültigen Betrag eingeben.", true);
-              return;
-            }
-            const { error } = await supabase
-              .from("penalty_rules")
-              .update({ amount_eur: nextAmt, default_amount_eur: nextAmt })
-              .eq("id", rule.id);
-            if (error) throw error;
-          }
-          showToast("Regel aktualisiert");
-          await loadAll();
-        } catch (err) {
-          showToast("Fehler beim Ändern der Regel: " + err.message, true);
-        }
-        return;
-      }
-
-      const disableRuleBtn = e.target.closest("[data-disable-rule-id]");
-      if (disableRuleBtn) {
-        if (!canManageCashAndRules()) {
-          showToast("Nur Kassenwart oder Vertretung dürfen Regeln ändern.", true);
-          return;
-        }
-        try {
-          const { error } = await supabase
-            .from("penalty_rules")
-            .update({ is_active: false })
-            .eq("id", disableRuleBtn.dataset.disableRuleId);
-          if (error) throw error;
-          showToast("Regel ausgeblendet");
-          await loadAll();
-        } catch (err) {
-          showToast("Fehler beim Ausblenden: " + err.message, true);
-        }
-        return;
-      }
-
-      const icsBtn = e.target.closest("[data-ics-id]");
-      if (icsBtn) {
-        const ev = state.events.find((x) => x.id === icsBtn.dataset.icsId);
-        if (ev) downloadIcsForEvent(ev);
-        return;
-      }
-
-      const voteBtn = e.target.closest("[data-vote-poll]");
-      if (voteBtn) {
-        const pollId = voteBtn.dataset.votePoll;
-        const optionId = voteBtn.dataset.voteOption;
-        try {
-          await supabase
-            .from("poll_votes")
-            .delete()
-            .eq("poll_id", pollId)
-            .eq("member_id", state.activeMemberId);
-
-          const { error } = await supabase.from("poll_votes").insert({
-            poll_id: pollId,
-            poll_option_id: optionId,
-            member_id: state.activeMemberId,
-          });
-          if (error) throw error;
-          showToast("Stimme gespeichert");
-          await loadAll();
-        } catch (err) {
-          showToast("Fehler bei der Abstimmung: " + err.message, true);
-        }
-      }
-    });
-
-    // Termin anlegen
-    document.getElementById("eventForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const title = document.getElementById("eventTitle").value.trim();
-      const eventType = document.getElementById("eventType").value;
-      const startsAtRaw = document.getElementById("eventStartsAt").value;
-      const location = document.getElementById("eventLocation").value.trim();
-      const description = document.getElementById("eventDescription").value.trim();
-
-      if (!startsAtRaw) return;
-
-      try {
-        const { error } = await supabase.from("events").insert({
-          team_id: DEFAULT_TEAM_ID,
-          title,
-          event_type: eventType,
-          starts_at: new Date(startsAtRaw).toISOString(),
-          location: location || null,
-          description: description || null,
-          created_by_member_id: state.activeMemberId,
-        });
-        if (error) throw error;
-        e.target.reset();
-        showToast("Termin gespeichert");
-        await loadAll();
-      } catch (err) {
-        showToast("Fehler beim Speichern des Termins: " + err.message, true);
-      }
-    });
-
-    // Kassen-Umsatz (Einnahme oder Ausgabe) & Beleg-Upload
-    document.getElementById("expenseForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!canManageCashAndRules()) {
-        showToast("Nur Kassenwart oder Vertretung dürfen Kassen-Umsätze buchen.", true);
-        return;
-      }
-
-      const direction = document.getElementById("txDirection").value;
-      const isIncome = direction === "income";
-      const baseTitle = document.getElementById("expenseTitle").value.trim();
-      const absAmount = Math.abs(Number(document.getElementById("expenseAmount").value || 0));
-      const signedAmount = isIncome ? absAmount : -absAmount;
-      const paymentMethod = document.getElementById("expenseMethod").value;
-      const rawFile = document.getElementById("expenseReceipt").files?.[0] || null;
-
-      try {
-        let receiptPath = null;
-        let receiptName = null;
-        let receiptSizeBytes = 0;
-
-        if (rawFile) {
-          const preparedFile = await prepareReceiptFile(rawFile);
-          if (preparedFile.size > MAX_SINGLE_FILE_BYTES) {
-            showToast("Beleg ist größer als 5 MB.", true);
-            return;
-          }
-
-          const { usedBytes, limitBytes } = getStorageStats();
-          if (usedBytes + preparedFile.size > limitBytes) {
-            showToast(
-              `Speicherlimit (${fmtMb(limitBytes)}) wäre überschritten.`,
-              true
-            );
-            return;
-          }
-
-          const safeName = preparedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-          const storagePath = `${DEFAULT_TEAM_ID}/${Date.now()}-${safeName}`;
-
-          const { error: uploadErr } = await supabase.storage
-            .from(RECEIPTS_BUCKET)
-            .upload(storagePath, preparedFile, {
-              contentType: preparedFile.type || "application/octet-stream",
-              upsert: false,
-            });
-          if (uploadErr) throw uploadErr;
-
-          receiptPath = storagePath;
-          receiptName = preparedFile.name;
-          receiptSizeBytes = preparedFile.size;
-        }
-
-        const rowPayload = {
-          team_id: DEFAULT_TEAM_ID,
-          title: baseTitle,
-          amount_eur: signedAmount,
-          payment_method: paymentMethod,
-          spent_at: new Date().toISOString(),
-          receipt_path: receiptPath,
-          receipt_name: receiptName,
-          receipt_size_bytes: receiptSizeBytes,
-          created_by_member_id: state.activeMemberId,
-        };
-
-        let { error: insertErr } = await supabase
-          .from("cash_expenses")
-          .insert({ ...rowPayload, entry_type: direction });
-
-        if (insertErr && String(insertErr.message || "").includes("entry_type")) {
-          const fallback = await supabase.from("cash_expenses").insert(rowPayload);
-          insertErr = fallback.error;
-        }
-        if (insertErr) throw insertErr;
-
-        if (receiptSizeBytes > 0) {
-          const { usedBytes } = getStorageStats();
-          await supabase
-            .from("teams")
-            .update({ storage_used_bytes: usedBytes + receiptSizeBytes })
-            .eq("id", DEFAULT_TEAM_ID);
-        }
-
-        e.target.reset();
-        document.getElementById("expenseAmount").value = "25.00";
-        showToast(isIncome ? "Einnahme verbucht" : "Ausgabe verbucht");
-        await loadAll();
-      } catch (err) {
-        showToast("Fehler beim Speichern des Umsatzes: " + err.message, true);
-      }
-    });
-
-    // Logo & Anfangsbestand
-    function getTeamLogoUrl() {
-      const path = state.team?.logo_path;
-      if (!path) return null;
-      const baseUrl = getReceiptUrl(path);
-      if (!baseUrl) return null;
-      return `${baseUrl}?logo=${encodeURIComponent(path)}`;
-    }
-
-    function renderTeamLogo() {
-      const box = document.getElementById("headerTeamLogo");
-      const statusEl = document.getElementById("logoStatusText");
-      const canManage = canManageCashAndRules();
-      const logoUrl = getTeamLogoUrl();
-
-      if (box) {
-        if (logoUrl) {
-          box.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Teamlogo" />`;
-        } else {
-          const initials = (state.team?.name || "TK")
-            .split(/\s+/)
-            .slice(0, 2)
-            .map((w) => w[0] || "")
-            .join("")
-            .toUpperCase() || "TK";
-          box.textContent = initials;
-        }
-      }
-
-      if (statusEl) {
-        statusEl.textContent = logoUrl
-          ? "Aktives Team-/Vereinslogo ist im Kopfbereich sichtbar."
-          : "Kein eigenes Logo hinterlegt.";
-      }
-
-      const uploadBtn = document.getElementById("uploadOrReplaceLogoBtn");
-      const deleteBtn = document.getElementById("deleteLogoBtn");
-      if (uploadBtn) uploadBtn.disabled = !canManage;
-      if (deleteBtn) deleteBtn.disabled = !canManage || !logoUrl;
-    }
-
-    function renderOpeningBalances() {
-      const cashEl = document.getElementById("openingCashInput");
-      const digitalEl = document.getElementById("openingDigitalInput");
-      if (cashEl && document.activeElement !== cashEl) {
-        cashEl.value = Number(state.team?.opening_balance_cash_eur || 0).toFixed(2);
-      }
-      if (digitalEl && document.activeElement !== digitalEl) {
-        digitalEl.value = Number(state.team?.opening_balance_digital_eur || 0).toFixed(2);
-      }
-    }
-
-    document.getElementById("openingBalanceForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!canManageCashAndRules()) {
-        showToast("Nur Kassenwart oder Vertretung dürfen den Anfangsbestand ändern.", true);
-        return;
-      }
-      const cashVal = Number(document.getElementById("openingCashInput").value || 0);
-      const digitalVal = Number(document.getElementById("openingDigitalInput").value || 0);
-
-      try {
-        const { error } = await supabase
-          .from("teams")
-          .update({
-            opening_balance_cash_eur: cashVal,
-            opening_balance_digital_eur: digitalVal,
-          })
-          .eq("id", getActiveTeamId());
-        if (error) throw error;
-        showToast("Anfangsbestand gespeichert");
-        await loadAll();
-      } catch (err) {
-        showToast("Fehler beim Speichern des Anfangsbestands: " + err.message, true);
-      }
-    });
-
-    const logoInputEl = document.getElementById("teamLogoFileInput");
-    document.getElementById("uploadOrReplaceLogoBtn").addEventListener("click", () => {
-      if (!canManageCashAndRules()) {
-        showToast("Nur Kassenwart oder Vertretung dürfen das Logo ändern.", true);
-        return;
-      }
-      logoInputEl.value = "";
-      logoInputEl.click();
-    });
-
-    logoInputEl.addEventListener("change", async (e) => {
-      const rawFile = e.target.files?.[0];
-      if (!rawFile) return;
-
-      try {
-        const preparedFile = await prepareReceiptFile(rawFile);
-        if (preparedFile.size > MAX_SINGLE_FILE_BYTES) {
-          showToast("Logo ist größer als 5 MB.", true);
-          return;
-        }
-
-        const storagePath = `${getActiveTeamId()}/team-logo.jpg`;
-        const { error: uploadErr } = await supabase.storage
-          .from(RECEIPTS_BUCKET)
-          .upload(storagePath, preparedFile, {
-            contentType: preparedFile.type || "image/jpeg",
-            upsert: true,
-          });
-        if (uploadErr) throw uploadErr;
-
-        const { error: updateErr } = await supabase
-          .from("teams")
-          .update({ logo_path: storagePath })
-          .eq("id", getActiveTeamId());
-        if (updateErr) throw updateErr;
-
-        showToast("Team-/Vereinslogo gespeichert");
-        await loadAll();
-      } catch (err) {
-        showToast("Fehler beim Hochladen des Logos: " + err.message, true);
-      }
-    });
-
-    document.getElementById("deleteLogoBtn").addEventListener("click", async () => {
-      if (!canManageCashAndRules()) {
-        showToast("Nur Kassenwart oder Vertretung dürfen das Logo löschen.", true);
-        return;
-      }
-      const logoPath = state.team?.logo_path;
-      if (!logoPath) return;
-
-      try {
-        await supabase.storage.from(RECEIPTS_BUCKET).remove([logoPath]);
-        const { error } = await supabase
-          .from("teams")
-          .update({ logo_path: null })
-          .eq("id", getActiveTeamId());
-        if (error) throw error;
-
-        showToast("Team-/Vereinslogo gelöscht");
-        await loadAll();
-      } catch (err) {
-        showToast("Fehler beim Löschen des Logos: " + err.message, true);
-      }
-    });
-
-    document.getElementById("requestAccountDeletionBtn").addEventListener("click", () => {
-      if (!canManageCashAndRules()) {
-        showToast("Nur Kassenwart oder Vertretung haben Zugriff auf diesen Bereich.", true);
-        return;
-      }
-      const teamName = state.team?.name || "Teamkasse";
-      alert(
-        `Kontolöschung für "${teamName}":\n\n` +
-        `Bei einer Kontolöschung werden alle Daten endgültig gelöscht:\n` +
-        `• Mitglieder & Rollen\n` +
-        `• Strafen, Kisten & Buchungshistorie\n` +
-        `• Kassen-Umsätze, hochgeladene Belege & Team-Logo\n` +
-        `• Termine & Abstimmungen\n\n` +
-        `Hinweis: Eine Rücknahme nach der Löschung ist nicht möglich.`
-      );
-    });
-
-    renderCalendarSubscribeBox();
-    loadAll();
-  </script>
-</body>
-</html>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="fineDesc">Beschreibung</label>
+              <input id="fineDesc" placeholder="z. B. Zu spät zum Training" />
+            </div>
+            <div>
+              <label for="fineType">Typ</label>
+              <select id="fineType">
+                <option value="money">Geldstrafe (€)</option>
+                <option value="crate">Kiste / Sachleistung</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn mt-4" onclick="addFine()">Eintrag speichern</button>
+        </div>
+
+        <div class="card">
+          <div class="flex-between">
+            <h3 style="margin:0;">Alle Strafen & Sachleistungen</h3>
+            <span class="badge badge-gray member-only hidden">Nur Leseansicht</span>
+          </div>
+          <div class="table-wrap mt-2">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mitglied</th>
+                  <th>Beschreibung</th>
+                  <th>Betrag / Art</th>
+                  <th>Status</th>
+                  <th class="admin-only hidden">Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="finesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: TRANSACTIONS -->
+      <section id="tab-transactions" class="hidden">
+        <div class="card admin-only hidden">
+          <h3 style="margin-top:0;">Einzahlung oder Ausgabe buchen</h3>
+          <div class="grid-3">
+            <div>
+              <label for="txType">Art</label>
+              <select id="txType">
+                <option value="expense">Ausgabe (-)</option>
+                <option value="income">Einzahlung (+)</option>
+              </select>
+            </div>
+            <div>
+              <label for="txAmount">Betrag (€)</label>
+              <input id="txAmount" type="number" step="0.01" placeholder="25.00" />
+            </div>
+            <div>
+              <label for="txDate">Datum</label>
+              <input id="txDate" type="date" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label for="txDesc">Verwendungszweck</label>
+              <input id="txDesc" placeholder="z. B. Getränke Heimspiel" />
+            </div>
+            <div>
+              <label for="txReceipt">Beleg (Foto / PDF, optional)</label>
+              <input id="txReceipt" type="file" accept="image/*,.pdf" />
+            </div>
+          </div>
+          <button class="btn mt-4" onclick="addTransaction()">Buchung speichern</button>
+        </div>
+
+        <div class="card">
+          <div class="flex-between">
+            <h3 style="margin:0;">Kassenbuch</h3>
+            <span class="badge badge-gray member-only hidden">Nur Leseansicht</span>
+          </div>
+          <div class="table-wrap mt-2">
+            <table>
+              <thead>
+                <tr>
+                  <th>Datum</th>
+                  <th>Verwendungszweck</th>
+                  <th>Betrag</th>
+                  <th>Beleg</th>
+                  <th class="admin-only hidden">Aktion</th>
+                </tr>
+              </thead>
+              <tbody id="txTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CALENDAR -->
+      <section id="tab-calendar" class="hidden">
+        <div class="card admin-only hidden">
+          <h3 style="margin-top:0;">Termin anlegen</h3>
+          <div class="grid-3">
+            <div>
+              <label for="evTitle">Titel</label>
+              <input id="evTitle" placeholder="z. B. Mannschaftsabend" />
+            </div>
+            <div>
+              <label for="evDate">Datum & Uhrzeit</label>
+              <input id="evDate" type="datetime-local" />
+            </div>
+            <div>
+              <label for="evLocation">Ort (optional)</label>
+              <input id="evLocation" placeholder="Vereinsheim" />
+            </div>
+          </div>
+          <button class="btn mt-4" onclick="addEvent()">Termin speichern</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Bevorstehende Termine (nächste 6 Monate)</h3>
+          <div id="upcomingEventsList"></div>
+        </div>
+
+        <div class="card">
+          <details>
+            <summary style="cursor:pointer; font-weight:700;">Vergangene Termine anzeigen</summary>
+            <div id="pastEventsList" class="mt-2"></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- TAB: POLLS -->
+      <section id="tab-polls" class="hidden">
+        <div class="card admin-only hidden">
+          <h3 style="margin-top:0;">Neue Abstimmung starten</h3>
+          <label for="pollQuestion">Frage</label>
+          <input id="pollQuestion" placeholder="z. B. Wohin geht die Abschlussfahrt?" />
+          <label for="pollOptions">Optionen (eine pro Zeile)</label>
+          <textarea id="pollOptions" rows="3" placeholder="Mallorca&#10;Willingen&#10;Nordsee"></textarea>
+          <button class="btn mt-4" onclick="createPoll()">Abstimmung erstellen</button>
+        </div>
+
+        <div id="pollsList"></div>
+      </section>
+
+      <!-- TAB: SETTINGS (ADMIN ONLY) -->
+      <section id="tab-settings" class="hidden">
+        <div class="card admin-only hidden">
+          <h3 style="margin-top:0;">Team-Einstellungen & Startguthaben</h3>
+          <div class="grid-2">
+            <div>
+              <label for="setTeamName">Teamname</label>
+              <input id="setTeamName" />
+            </div>
+            <div>
+              <label for="setStartBalance">Startguthaben (€)</label>
+              <input id="setStartBalance" type="number" step="0.01" />
+            </div>
+          </div>
+          <label for="setLogoFile">Team-Logo hochladen</label>
+          <input id="setLogoFile" type="file" accept="image/*" />
+          <button class="btn mt-4" onclick="saveTeamSettings()">Einstellungen speichern</button>
+        </div>
+
+        <div class="card admin-only hidden">
+          <h3 style="margin-top:0;">Strafenkatalog (Regeln)</h3>
+          <div class="grid-3">
+            <input id="ruleTitle" placeholder="z. B. Zu spät zum Training" />
+            <input id="ruleAmount" type="number" step="0.50" placeholder="5.00" />
+            <button class="btn" onclick="addPenaltyRule()">Regel hinzufügen</button>
+          </div>
+          <div id="rulesList" class="mt-2"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Mitglieder & Rollen</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Name / E-Mail</th><th>Rolle</th></tr>
+              </thead>
+              <tbody id="membersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card admin-only hidden" style="border-color:#fecaca;">
+          <h3 style="margin-top:0; color:var(--danger);">Gefahrenbereich</h3>
+          <p class="muted">Hier kannst du dein Team-Konto bzw. die Kontolöschung anfordern. Alternativ jederzeit per E-Mail an <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a>.</p>
+          <button class="btn btn-danger btn-sm" onclick="requestAccountDeletion()">Kontolöschung anfragen</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- VIEW: IMPRESSUM -->
+  <main id="view-impressum" class="container-narrow hidden">
+    <div class="card">
+      <h1 style="margin-top:0;">Impressum</h1>
+      <div class="berwald-badge">
+        <div class="berwald-icon">BERWALD<br/>DIGITALWERK</div>
+        <div>
+          <div class="muted">Teamkasse ist ein Angebot von</div>
+          <strong>Berwald Digitalwerk</strong>
+        </div>
+      </div>
+
+      <h3>Angaben gemäß § 5 DDG</h3>
+      <p>
+        Berwald Digitalwerk<br />
+        Inhaber: Pascal Berwald<br />
+        Wikbertstraße 10<br />
+        48691 Vreden<br />
+        Deutschland
+      </p>
+
+      <h3>Kontakt</h3>
+      <p>
+        E-Mail: <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a><br />
+        Website: <a href="https://berwald-digitalwerk.de" target="_blank" rel="noopener">https://berwald-digitalwerk.de</a>
+      </p>
+
+      <h3>Umsatzsteuer</h3>
+      <p>Kleinunternehmer im Sinne von § 19 UStG – es wird keine Umsatzsteuer berechnet und daher keine Umsatzsteuer-Identifikationsnummer ausgewiesen.</p>
+
+      <h3>Redaktionell verantwortlich (§ 18 Abs. 2 MStV)</h3>
+      <p>
+        Pascal Berwald<br />
+        Wikbertstraße 10<br />
+        48691 Vreden
+      </p>
+
+      <h3>Verbraucherstreitbeilegung</h3>
+      <p>Hinweis nach § 36 VSBG: Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+
+      <button class="btn btn-secondary mt-4" onclick="navigate('app')">← Zurück</button>
+    </div>
+  </main>
+
+  <!-- VIEW: DATENSCHUTZ -->
+  <main id="view-datenschutz" class="container-narrow hidden">
+    <div class="card">
+      <h1 style="margin-top:0;">Datenschutzerklärung</h1>
+      <p class="muted">Stand: Dezember 2026. Diese Datenschutzerklärung informiert dich nach Art. 13 DSGVO darüber, welche personenbezogenen Daten wir bei der Nutzung der Web-App „Teamkasse“ verarbeiten, zu welchen Zwecken und auf welcher Rechtsgrundlage.</p>
+
+      <h3>1. Verantwortlicher</h3>
+      <p>
+        Berwald Digitalwerk<br />
+        Pascal Berwald<br />
+        Wikbertstraße 10, 48691 Vreden<br />
+        E-Mail: <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a>
+      </p>
+      <p>Ein Datenschutzbeauftragter ist gesetzlich nicht vorgeschrieben und nicht benannt.</p>
+
+      <h3>2. Überblick: welche Daten wir verarbeiten</h3>
+      <ul>
+        <li><strong>Kontodaten:</strong> E-Mail-Adresse, Benutzer-ID, Anzeigename sowie deine Rolle im Team (z. B. Kassenwart, Stellvertreter, Admin, Mitglied).</li>
+        <li><strong>Team- und Kasseninhalte:</strong> Strafen und Sachleistungen, Strafenkatalog, Kassen-Umsätze (Einzahlungen/Ausgaben), Termine, Abstimmungen und abgegebene Stimmen.</li>
+        <li><strong>Hochgeladene Dateien:</strong> Fotos oder PDFs von Kassenbelegen sowie optionale Team-Logos.</li>
+        <li><strong>Technische Daten:</strong> IP-Adresse, Zeitpunkt, Browser- und Gerätetyp zur sicheren und stabilen Bereitstellung.</li>
+      </ul>
+      <p>Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der App/Vertrag), Art. 6 Abs. 1 lit. c DSGVO (gesetzliche Pflichten) sowie Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an sicherem Betrieb und Missbrauchsschutz).</p>
+
+      <h3>3. Hosting und Auslieferung</h3>
+      <p>Das Frontend der Web-App wird über GitHub Pages (GitHub, Inc., USA) ausgeliefert. Dabei werden technische Verbindungsdaten (insbesondere die IP-Adresse) verarbeitet, um die Seite auszuliefern und vor Angriffen zu schützen (Art. 6 Abs. 1 lit. b und f DSGVO). Soweit Daten in die USA übermittelt werden, stützt sich die Übermittlung auf EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO) bzw. das EU-US Data Privacy Framework (Art. 45 DSGVO).</p>
+
+      <h3>4. Anmeldung, Datenbank und Dateispeicher (Supabase)</h3>
+      <p>Authentifizierung, Datenbank und Dateispeicher (u. a. für Belege und Logos) werden bei Supabase (Supabase Inc., USA) betrieben. Der Speicher für Belege ist nicht öffentlich; zum Ansehen erzeugt die App zeitlich begrenzte, signierte Abruf-Links. Mit Supabase besteht ein Auftragsverarbeitungsvertrag (Art. 28 DSGVO) einschließlich EU-Standardvertragsklauseln. Eine automatisierte Entscheidungsfindung nach Art. 22 DSGVO findet nicht statt.</p>
+
+      <h3>5. Kündigungen und Widerrufe</h3>
+      <p>Wenn du die Formulare „Verträge hier kündigen“ oder „Vertrag widerrufen“ nutzt, verarbeiten wir die eingegebenen Daten zur Bearbeitung, Bestätigung und zum gesetzlichen Nachweis (Art. 6 Abs. 1 lit. b, c und f DSGVO). Nachweisprotokolle werden für 3 Jahre (regelmäßige Verjährungsfrist ab Jahresende) gespeichert.</p>
+
+      <h3>6. Speicherdauer und Kontolöschung</h3>
+      <p>Wir speichern deine Daten, solange dein Konto besteht. Einzelne Einträge können durch berechtigte Team-Rollen (Kassenwart/Admin/Stellvertreter) entfernt werden. Die vollständige Löschung deines Kontos kannst du in der Verwaltung oder per E-Mail an <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a> beantragen.</p>
+
+      <h3>7. Deine Rechte</h3>
+      <p>Du hast das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20), Widerspruch (Art. 21) sowie Widerruf erteilter Einwilligungen (Art. 7 Abs. 3 DSGVO).</p>
+      <p>Zuständige Aufsichtsbehörde (Art. 77 DSGVO):<br />
+        Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen (LDI NRW)<br />
+        Kavalleriestraße 2–4, 40213 Düsseldorf (<a href="https://www.ldi.nrw.de" target="_blank" rel="noopener">https://www.ldi.nrw.de</a>)
+      </p>
+
+      <button class="btn btn-secondary mt-4" onclick="navigate('app')">← Zurück</button>
+    </div>
+  </main>
+
+  <!-- VIEW: AGB -->
+  <main id="view-agb" class="container-narrow hidden">
+    <div class="card">
+      <h1 style="margin-top:0;">Allgemeine Geschäftsbedingungen (AGB)</h1>
+      <p class="muted">Allgemeine Geschäftsbedingungen von Berwald Digitalwerk, Inhaber Pascal Berwald, Wikbertstraße 10, 48691 Vreden („wir“) für die Web-App „Teamkasse“. Stand: Dezember 2026.</p>
+
+      <h3>§ 1 Geltungsbereich</h3>
+      <p>Diese AGB gelten für alle Verträge über die Nutzung der Web-App Teamkasse zwischen uns und dir – als Verbraucher (§ 13 BGB), Verein oder Unternehmer (§ 14 BGB).</p>
+
+      <h3>§ 2 Leistungsbeschreibung</h3>
+      <p>Teamkasse ist eine digitale Organisationshilfe für Mannschafts- und Vereinskassen (u. a. Verwaltung von Mitgliedern und Rollen, Strafen & Sachleistungen, Kassen-Umsätzen inkl. Beleg-Upload, Terminen und Abstimmungen). Alle Einträge und Salden sind unverbindliche Organisationshilfen und ersetzen keine steuerliche oder rechtliche Buchführung.</p>
+
+      <h3>§ 3 Konto, Rollen und Pflichten</h3>
+      <p>Die Nutzung setzt ein Benutzerkonto voraus. Du bist verpflichtet, deine Zugangsdaten vertraulich zu behandeln und nur Inhalte bzw. Belege hochzuladen, zu deren Speicherung du berechtigt bist. Automatisierte Zugriffe oder das Umgehen von Sicherheits- und Rollenmechanismen sind unzulässig.</p>
+
+      <h3>§ 4 Preise & Zahlungen</h3>
+      <p>Sofern kostenpflichtige Tarife vereinbart werden, handelt es sich bei allen angegebenen Preisen um Endpreise. Gemäß § 19 UStG (Kleinunternehmerregelung) wird keine Umsatzsteuer berechnet.</p>
+
+      <h3>§ 5 Laufzeit, Kündigung & Widerrufsrecht</h3>
+      <p>Kostenlose Zugänge können jederzeit beendet werden. Für kostenpflichtige Tarife gelten die jeweils im Bestellprozess genannten Laufzeiten und Fristen. Verbraucher haben bei kostenpflichtigen Verträgen ein 14-tägiges Widerrufsrecht gemäß den gesetzlichen Bestimmungen. Kündigungen und Widerrufe können jederzeit formlos per E-Mail an <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a> oder über die Links im Footer erklärt werden.</p>
+
+      <h3>§ 6 Haftung</h3>
+      <p>Wir haften unbeschränkt bei Vorsatz, grober Fahrlässigkeit sowie bei Verletzung von Leben, Körper oder Gesundheit. Bei leicht fahrlässiger Verletzung wesentlicher Vertragspflichten ist die Haftung auf den vertragstypischen, vorhersehbaren Schaden begrenzt. Im Übrigen ist die Haftung für leichte Fahrlässigkeit ausgeschlossen. Gesetzliche Verbraucherrechte bleiben unberührt.</p>
+
+      <h3>§ 7 Schlussbestimmungen</h3>
+      <p>Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts. Zur Teilnahme an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle sind wir nicht bereit oder verpflichtet (§ 36 VSBG).</p>
+
+      <button class="btn btn-secondary mt-4" onclick="navigate('app')">← Zurück</button>
+    </div>
+  </main>
+
+  <!-- VIEW: FAQ -->
+  <main id="view-faq" class="container-narrow hidden">
+    <div class="card">
+      <h1 style="margin-top:0;">Hilfe / FAQ</h1>
+      <p class="muted">Antworten auf die häufigsten Fragen rund um Teamkasse. Weitere Fragen beantworten wir gern unter <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a>.</p>
+
+      <h3>Anmeldung & Rollen</h3>
+      <details class="faq-item">
+        <summary>Wie melde ich mich an?</summary>
+        <p>Du kannst dich mit deiner E-Mail-Adresse und einem Passwort oder bequem per Magic-Link anmelden.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Wer darf Strafen, Umsätze und Termine bearbeiten?</summary>
+        <p>Nur Konten mit der Rolle <strong>Kassenwart (treasurer)</strong>, <strong>Admin</strong> oder <strong>Stellvertreter (deputy)</strong> dürfen Daten anlegen, ändern oder als bezahlt markieren. Reguläre Mitglieder haben eine transparente Leseansicht.</p>
+      </details>
+
+      <h3>Kasse, Strafen & Belege</h3>
+      <details class="faq-item">
+        <summary>Wie wird der aktuelle Kassenstand berechnet?</summary>
+        <p>Der Kassenstand ergibt sich aus dem Startguthaben zuzüglich bezahlter Geldstrafen und Einzahlungen sowie abzüglich aller Ausgaben.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Wer kann hochgeladene Kassenbelege sehen?</summary>
+        <p>Belege werden nicht öffentlich gespeichert. Zum Öffnen erzeugt die App einen temporären, signierten Link für dein Team.</p>
+      </details>
+
+      <h3>Termine & Abstimmungen</h3>
+      <details class="faq-item">
+        <summary>Wie funktioniert die Terminübersicht?</summary>
+        <p>Du siehst alle kommenden Termine der nächsten 6 Monate. Ältere Termine werden automatisch in den ausklappbaren Bereich „Vergangene Termine“ verschoben.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Sieht man bei Abstimmungen, wer wofür gestimmt hat?</summary>
+        <p>Ja, für volle Transparenz im Team wird unter jeder Option angezeigt, welche Mitglieder dafür gestimmt haben.</p>
+      </details>
+
+      <h3>Datenschutz & Konto löschen</h3>
+      <details class="faq-item">
+        <summary>Wie lösche ich mein Konto?</summary>
+        <p>Unter <em>Verwaltung › Gefahrenbereich</em> oder per E-Mail an <a href="mailto:kontakt@berwald-digitalwerk.de">kontakt@berwald-digitalwerk.de</a> von deiner registrierten E-Mail-Adresse aus.</p>
+      </details>
+
+      <button class="btn btn-secondary mt-4" onclick="navigate('app')">← Zurück</button>
+    </div>
+  </main>
+
+  <!-- VIEW: KÜNDIGEN -->
+  <main id="view-kuendigen" class="container-narrow hidden">
+    <div class="card">
+      <h1 style="margin-top:0;">Verträge hier kündigen</h1>
+      <p class="muted">Hier kannst du dein Teamkasse-Abo kündigen – auch ohne Anmeldung. Du erhältst sofort eine Bestätigung mit Datum und Uhrzeit.</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="cancelName">Vor- und Nachname / Team *</label>
+          <input id="cancelName" placeholder="Max Mustermann / FC Muster" />
+        </div>
+        <div>
+          <label for="cancelEmail">E-Mail-Adresse deines Kontos *</label>
+          <input id="cancelEmail" type="email" placeholder="name@verein.de" />
+        </div>
+      </div>
+
+      <label>Art der Kündigung</label>
+      <div class="chip-group" id="cancelTypeGroup">
+        <button type="button" class="chip selected" onclick="
