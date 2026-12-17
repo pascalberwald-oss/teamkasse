@@ -819,6 +819,161 @@
   <div id="toast" class="toast hidden"></div>
 
   <script type="module">
+    function getTeamLogoUrl() {
+      const path = state.team?.logo_path;
+      if (!path) return null;
+      const baseUrl = getReceiptUrl(path);
+      if (!baseUrl) return null;
+      const version = state.team?.updated_at ? encodeURIComponent(state.team.updated_at) : Date.now();
+      return `${baseUrl}?v=${version}`;
+    }
+
+    function renderTeamLogo() {
+      const box = document.getElementById("headerTeamLogo");
+      const statusEl = document.getElementById("logoStatusText");
+      const canManage = canManageCashAndRules();
+      const logoUrl = getTeamLogoUrl();
+
+      if (box) {
+        if (logoUrl) {
+          box.innerHTML = `<img src="${escapeHtml(logoUrl)}" alt="Teamlogo" />`;
+        } else {
+          const initials = (state.team?.name || "TK")
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((w) => w[0] || "")
+            .join("")
+            .toUpperCase() || "TK";
+          box.textContent = initials;
+        }
+      }
+
+      if (statusEl) {
+        statusEl.textContent = logoUrl
+          ? "Aktives Team-/Vereinslogo ist im Kopfbereich sichtbar."
+          : "Kein eigenes Logo hinterlegt.";
+      }
+
+      const uploadBtn = document.getElementById("uploadOrReplaceLogoBtn");
+      const deleteBtn = document.getElementById("deleteLogoBtn");
+      if (uploadBtn) uploadBtn.disabled = !canManage;
+      if (deleteBtn) deleteBtn.disabled = !canManage || !logoUrl;
+    }
+
+    function renderOpeningBalances() {
+      const cashEl = document.getElementById("openingCashInput");
+      const digitalEl = document.getElementById("openingDigitalInput");
+      if (cashEl && document.activeElement !== cashEl) {
+        cashEl.value = Number(state.team?.opening_balance_cash_eur || 0).toFixed(2);
+      }
+      if (digitalEl && document.activeElement !== digitalEl) {
+        digitalEl.value = Number(state.team?.opening_balance_digital_eur || 0).toFixed(2);
+      }
+    }
+
+    document.getElementById("openingBalanceForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!canManageCashAndRules()) {
+        showToast("Nur Kassenwart oder Vertretung dürfen den Anfangsbestand ändern.", true);
+        return;
+      }
+      const cashVal = Number(document.getElementById("openingCashInput").value || 0);
+      const digitalVal = Number(document.getElementById("openingDigitalInput").value || 0);
+
+      try {
+        const { error } = await supabase
+          .from("teams")
+          .update({
+            opening_balance_cash_eur: cashVal,
+            opening_balance_digital_eur: digitalVal,
+          })
+          .eq("id", getActiveTeamId());
+        if (error) throw error;
+        showToast("Anfangsbestand gespeichert");
+        await loadAll();
+      } catch (err) {
+        showToast("Fehler beim Speichern des Anfangsbestands: " + err.message, true);
+      }
+    });
+
+    const logoInputEl = document.getElementById("teamLogoFileInput");
+    document.getElementById("uploadOrReplaceLogoBtn").addEventListener("click", () => {
+      if (!canManageCashAndRules()) {
+        showToast("Nur Kassenwart oder Vertretung dürfen das Logo ändern.", true);
+        return;
+      }
+      logoInputEl.value = "";
+      logoInputEl.click();
+    });
+
+    logoInputEl.addEventListener("change", async (e) => {
+      const rawFile = e.target.files?.[0];
+      if (!rawFile) return;
+
+      try {
+        const preparedFile = await prepareReceiptFile(rawFile);
+        if (preparedFile.size > MAX_SINGLE_FILE_BYTES) {
+          showToast("Logo ist größer als 5 MB.", true);
+          return;
+        }
+
+        const storagePath = `${getActiveTeamId()}/team-logo.jpg`;
+        const { error: uploadErr } = await supabase.storage
+          .from(RECEIPTS_BUCKET)
+          .upload(storagePath, preparedFile, {
+            contentType: preparedFile.type || "image/jpeg",
+            upsert: true,
+          });
+        if (uploadErr) throw uploadErr;
+
+        const { error: updateErr } = await supabase
+          .from("teams")
+          .update({ logo_path: storagePath })
+          .eq("id", getActiveTeamId());
+        if (updateErr) throw updateErr;
+
+        showToast("Team-/Vereinslogo gespeichert");
+        await loadAll();
+      } catch (err) {
+        showToast("Fehler beim Hochladen des Logos: " + err.message, true);
+      }
+    });
+
+    document.getElementById("deleteLogoBtn").addEventListener("click", async () => {
+      if (!canManageCashAndRules()) {
+        showToast("Nur Kassenwart oder Vertretung dürfen das Logo löschen.", true);
+        return;
+      }
+      const logoPath = state.team?.logo_path;
+      if (!logoPath) return;
+
+      try {
+        await supabase.storage.from(RECEIPTS_BUCKET).remove([logoPath]);
+        const { error } = await supabase
+          .from("teams")
+          .update({ logo_path: null })
+          .eq("id", getActiveTeamId());
+        if (error) throw error;
+
+        showToast("Team-/Vereinslogo gelöscht");
+        await loadAll();
+      } catch (err) {
+        showToast("Fehler beim Löschen des Logos: " + err.message, true);
+      }
+    });
+
+    document.getElementById("requestAccountDeletionBtn").addEventListener("click", () => {
+      const teamName = state.team?.name || "Teamkasse";
+      alert(
+        `Kontolöschung für "${teamName}":\n\n` +
+        `Bei einer Kontolöschung werden alle Daten endgültig gelöscht:\n` +
+        `• Mitglieder & Rollen\n` +
+        `• Strafen, Kisten & Buchungshistorie\n` +
+        `• Kassen-Ausgaben, hochgeladene Belege & Team-Logo\n` +
+        `• Termine & Abstimmungen\n\n` +
+        `Hinweis: Eine Rücknahme nach der Löschung ist nicht möglich.`
+      );
+    });
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const SUPABASE_URL = "https://tizswbspoivrcwvoqfab.supabase.co";
@@ -1160,6 +1315,8 @@
       renderRulesAdmin();
       renderCalendarAndExpenses();
       renderPolls();
+      renderTeamLogo();
+      renderOpeningBalances();
     }
 
     function renderMemberSelects() {
